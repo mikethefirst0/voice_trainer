@@ -194,3 +194,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - 2026-12-28: article outdoor (25 articles; Lombard effect).
 - 2026-12-28: article indoor (26 articles).
 - 2026-12-28: articles outline, ending, mic, gestures (30 articles); ideas from jw.org 'Benefit From Theocratic Ministry School Education' paraphrased, not copied. Pending from that analysis: exercises (accurate reading w/ partner, stress in unfamiliar words, stepwise fluency, tempo flexibility, retell with gestures, two endings).
+- 2026-12-28: +6 exercises (speech.accurate, diction.stress, speech.fluency, speech.tempo, perf.gestures, perf.ending; evidence C) -> catalog 106; linked to articles. 219 tests green.

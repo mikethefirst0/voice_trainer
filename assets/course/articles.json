@@ -331,7 +331,10 @@
         "diction.quiet",
         "diction.r",
         "diction.sh",
-        "diction.kg"
+        "diction.kg",
+        "diction.stress",
+        "speech.fluency",
+        "speech.tempo"
       ]
     },
     {
@@ -357,7 +360,8 @@
         "perf.take",
         "speech.read",
         "speech.poem",
-        "biz.voicemail"
+        "biz.voicemail",
+        "speech.accurate"
       ]
     },
     {
@@ -846,7 +850,8 @@
         "speech.read",
         "speech.slow",
         "improv.pause",
-        "speech.retell"
+        "speech.retell",
+        "speech.accurate"
       ]
     },
     {
@@ -1017,7 +1022,9 @@
         "speech.retell",
         "diction.exaggerate",
         "diction.endings",
-        "improv.pause"
+        "improv.pause",
+        "speech.fluency",
+        "speech.tempo"
       ]
     },
     {
@@ -1202,7 +1209,8 @@
         "improv.minute",
         "biz.slides",
         "speech.retell",
-        "perf.take"
+        "perf.take",
+        "perf.ending"
       ]
     },
     {
@@ -1254,7 +1262,8 @@
         "biz.meeting",
         "biz.elevator",
         "biz.toast",
-        "biz.slides"
+        "biz.slides",
+        "perf.ending"
       ]
     },
     {
@@ -1349,7 +1358,8 @@
         "inton.fairy",
         "speech.retell",
         "biz.toast",
-        "posture.feet"
+        "posture.feet",
+        "perf.gestures"
       ]
     }
   ]
