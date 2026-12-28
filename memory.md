@@ -36,6 +36,17 @@
 - Stack decided: Flutter, drift, record (m4a), just_audio, flutter_local_notifications, url_launcher. Rejected: Kotlin native, Hive, WAV.
 - Git repo initialized, local commits only.
 
+## Stage 3 (2026-12-28, autonomous run)
+
+- Flutter skeleton (Android only, org ru.zvuchi), no extra packages yet.
+- Content: `assets/course/course.json` (4 exercises, lesson 1). Validated on load: every voiced exercise needs a silent alternative.
+- `lib/content/models.dart`: Course.plan(lesson, variant): full ~10 min, short = 3x60 s, silent swaps voiced exercises.
+- `lib/session/exercise_timer.dart`: wall-clock timer (survives screen lock).
+- `lib/ui/session_flow.dart`: health check -> exercises -> done / pain stop screens. `lib/ui/exercise_screen.dart`: steps, feel, mistake, stop-when, timer, pinned pain-stop button.
+- Manifest: allowBackup=false, label Звучи.
+- `flutter test`: 8/8 pass. `flutter analyze`: only 4 infos (material.dart deprecated in favor of material_ui package since 3.47; migration deferred).
+- Not yet: persistence (drift), history, recording, my sounds, reminders, backup.
+
 ## Next step
 
-Stage 3: `flutter create` skeleton (package voice_trainer, Android only), content JSON for lesson 1, exercise screen E with timer and pain-stop button.
+Stage 4: add drift DB (Session, HealthCheck), save session results, history screen; then recording (record + just_audio) in speech block.
