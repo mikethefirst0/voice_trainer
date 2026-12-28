@@ -4,13 +4,16 @@ enum Block { breath, voice, diction, speech }
 
 enum Variant { full, short, silent }
 
+/// Same groups as the Yandex speech test report, so manual entry maps 1:1.
 enum SoundGroup {
-  sibilant('Свистящие: С, З, Ц'),
+  bilabial('Губно-губные: П, Б, М'),
+  labiodental('Губно-зубные: Ф, В'),
+  dental('Язычно-зубные: Т, Д, С, З, Ц, Н'),
+  alveolar('Р и Л'),
   hushing('Шипящие: Ш, Ж, Ч, Щ'),
-  r('Р и Рь'),
-  l('Л и Ль'),
-  velar('К, Г, Х'),
-  clusters('Скопления согласных');
+  palatal('Звук Й'),
+  velar('Заднеязычные: К, Г, Х'),
+  clusters('Сочетания согласных');
 
   const SoundGroup(this.label);
   final String label;
@@ -69,6 +72,7 @@ class Exercise {
     required this.evidence,
     required this.silent,
     this.silentAlternative,
+    this.passage,
   });
 
   factory Exercise.fromJson(Map<String, dynamic> j) => Exercise(
@@ -83,6 +87,7 @@ class Exercise {
     evidence: j['evidence'] as String,
     silent: j['silent'] as bool,
     silentAlternative: j['silentAlternative'] as String?,
+    passage: j['passage'] as String?,
   );
 
   final String id;
@@ -99,6 +104,9 @@ class Exercise {
   final bool silent;
   final String? silentAlternative;
 
+  /// Text to read aloud, if the exercise has one.
+  final String? passage;
+
   Exercise withDuration(int sec) => Exercise(
     id: id,
     block: block,
@@ -111,6 +119,7 @@ class Exercise {
     evidence: evidence,
     silent: silent,
     silentAlternative: silentAlternative,
+    passage: passage,
   );
 }
 

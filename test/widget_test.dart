@@ -29,6 +29,37 @@ void main() {
       expect(total, inInclusiveRange(540, 660));
     });
 
+    test('every lesson: full ~10 min, short 3 min, all exercises used', () {
+      final c = _course();
+      expect(c.lessons.length, 14);
+      final used = <String>{};
+      for (final l in c.lessons) {
+        final full = c.plan(l, Variant.full);
+        used.addAll(full.map((e) => e.id));
+        expect(
+          full.fold<int>(0, (s, e) => s + e.durationSec),
+          inInclusiveRange(540, 660),
+        );
+        expect(
+          c.plan(l, Variant.short).fold<int>(0, (s, e) => s + e.durationSec),
+          180,
+        );
+        expect(c.plan(l, Variant.silent), isNotEmpty);
+      }
+      used.addAll(
+        c.exercises.values.map((e) => e.silentAlternative).whereType<String>(),
+      );
+      expect(used, c.exercises.keys.toSet());
+    });
+
+    test('speech exercises have a passage to read', () {
+      for (final e in _course().exercises.values.where(
+        (e) => e.block == Block.speech,
+      )) {
+        expect(e.passage, isNotNull, reason: e.id);
+      }
+    });
+
     test('short lesson is 3 minutes', () {
       final c = _course();
       final total = c

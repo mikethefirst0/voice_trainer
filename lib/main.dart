@@ -250,7 +250,7 @@ class _HomeShellState extends State<HomeShell> {
               history: deps.history,
               profile: deps.profile,
               recordings: deps.recordings,
-                reminders: deps.reminders,
+              reminders: deps.reminders,
               clock: widget.clock,
             ),
           ),

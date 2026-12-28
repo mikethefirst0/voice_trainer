@@ -29,9 +29,9 @@ void main() {
 
     test('60% targeted when groups are selected', () {
       for (var seed = 0; seed < 20; seed++) {
-        final r = selectDrills(drills, {SoundGroup.r}, 5, Random(seed));
+        final r = selectDrills(drills, {SoundGroup.alveolar}, 5, Random(seed));
         expect(r.length, 5);
-        expect(r.where((d) => d.group == SoundGroup.r).length, 3);
+        expect(r.where((d) => d.group == SoundGroup.alveolar).length, 3);
         expect(r.toSet().length, 5, reason: 'no duplicates');
       }
     });
@@ -43,12 +43,12 @@ void main() {
 
     test('tops up from targeted when other pool is short', () {
       final few = [
-        const Drill('a', SoundGroup.r),
-        const Drill('b', SoundGroup.r),
-        const Drill('c', SoundGroup.r),
+        const Drill('a', SoundGroup.alveolar),
+        const Drill('b', SoundGroup.alveolar),
+        const Drill('c', SoundGroup.alveolar),
         const Drill('d', null),
       ];
-      final r = selectDrills(few, {SoundGroup.r}, 4, Random(1));
+      final r = selectDrills(few, {SoundGroup.alveolar}, 4, Random(1));
       expect(r.length, 4);
     });
   });
@@ -57,15 +57,15 @@ void main() {
     test('saves and reloads sounds and yandex result', () async {
       final dir = await Directory.systemTemp.createTemp('zv');
       final a = ProfileStore(dir);
-      await a.setMySounds({SoundGroup.l});
+      await a.setMySounds({SoundGroup.velar});
       await a.saveYandex(
-        YandexResult(DateTime(2026, 12, 28), {SoundGroup.r}),
+        YandexResult(DateTime(2026, 12, 28), {SoundGroup.alveolar}),
         addToMine: true,
       );
       final b = ProfileStore(dir);
       await b.load();
-      expect(b.mySounds, {SoundGroup.l, SoundGroup.r});
-      expect(b.yandex!.difficult, {SoundGroup.r});
+      expect(b.mySounds, {SoundGroup.velar, SoundGroup.alveolar});
+      expect(b.yandex!.difficult, {SoundGroup.alveolar});
       await b.clear();
       expect(File('${dir.path}/profile.json').existsSync(), isFalse);
       await dir.delete(recursive: true);

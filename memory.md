@@ -85,6 +85,14 @@
 - Android: compileSdk=37 (required by plugin + androidx.core 1.19), minSdk=26, core library desugaring 2.1.4, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, plugin receivers. No exact-alarm permission.
 - Debug arm64 APK builds. Tests 37/37.
 
+## Stage 9a (autopilot): content
+
+- SoundGroup now = 8 Yandex report groups (bilabial, labiodental, dental, alveolar, hushing, palatal, velar, clusters); research doc required this. Old 6-group profiles are ignored on load (no users yet).
+- course.json: 10 exercises (added breath.count, voice.hum, voice.trill, voice.glide, speech.walk), 14 lessons, 28 drills (folk + a few self-written for Й and Ф/В: need expert review).
+- Exercise.passage: fixed reading text for speech block (same text day 1 and day 28 for comparison).
+- Known gap: silent variant of some lessons is only 2 exercises (dedupe of breath.hand); acceptable for MVP.
+- Tests 39/39.
+
 ## Next step
 
-Stage 9: lessons 3-14 content, onboarding (disclaimer, my sounds, baseline recording, reminder), about screen with sources and image licenses, blind before/after comparison (FR-4.3).
+Stage 9b: onboarding (disclaimer, my sounds, reminder), about screen with sources/licenses, blind before/after comparison (FR-4.3) using recordings tagged baseline/final.

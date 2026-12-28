@@ -24,7 +24,7 @@ Future<Directory> _seed() async {
       hoarse: false,
     ),
   );
-  await ProfileStore(base).setMySounds({SoundGroup.r});
+  await ProfileStore(base).setMySounds({SoundGroup.alveolar});
   final rec = Directory('${base.path}/recordings')..createSync();
   File('${rec.path}/rec_2026-12-28T10-00-00-000.m4a')
       .writeAsBytesSync([1, 2, 3]);
@@ -52,7 +52,7 @@ void main() {
     final p = ProfileStore(dst);
     await p.load();
     expect(h.records.single.lessonId, 1);
-    expect(p.mySounds, {SoundGroup.r});
+    expect(p.mySounds, {SoundGroup.alveolar});
     expect(
       File('${dst.path}/recordings/rec_2026-12-28T10-00-00-000.m4a')
           .readAsBytesSync(),
@@ -128,7 +128,7 @@ void main() {
       ),
     );
     final p = ProfileStore(null);
-    await p.setMySounds({SoundGroup.l});
+    await p.setMySounds({SoundGroup.velar});
     await tester.pumpWidget(
       MaterialApp(
         home: DataScreen(base: null, history: h, profile: p),

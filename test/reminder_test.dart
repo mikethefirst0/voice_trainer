@@ -57,7 +57,11 @@ void main() {
     final p = ProfileStore(null);
     await p.setReminder(19 * 60);
     final r = FakeReminders();
-    await tester.pumpWidget(MaterialApp(home: ReminderScreen(profile: p, reminders: r)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ReminderScreen(profile: p, reminders: r),
+      ),
+    );
     expect(find.text('В 19:00'), findsOneWidget);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
@@ -65,10 +69,16 @@ void main() {
     expect(p.reminderMinutes, isNull);
   });
 
-  testWidgets('denied permission keeps reminder off and explains', (tester) async {
+  testWidgets('denied permission keeps reminder off and explains', (
+    tester,
+  ) async {
     final p = ProfileStore(null);
     final r = FakeReminders(allow: false);
-    await tester.pumpWidget(MaterialApp(home: ReminderScreen(profile: p, reminders: r)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ReminderScreen(profile: p, reminders: r),
+      ),
+    );
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));

@@ -77,6 +77,14 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
               ),
             ),
           const SizedBox(height: 8),
+          if (e.passage != null)
+            Card(
+              color: theme.colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(e.passage!, style: theme.textTheme.titleMedium),
+              ),
+            ),
           _Note(
             icon: Icons.touch_app_outlined,
             title: 'Что чувствовать',

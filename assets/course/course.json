@@ -74,13 +74,105 @@
       "title": "Перенос в речь",
       "durationSec": 120,
       "steps": [
-        "Прочитайте вслух короткий текст спокойно.",
+        "Прочитайте текст вслух спокойно.",
         "Сделайте паузу после каждой фразы.",
-        "Прочитайте ещё раз, чуть шире открывая рот."
+        "Запишите себя и послушайте."
       ],
       "feel": "Голос звучит легко, без толчков.",
       "commonMistake": "Спешить и проглатывать окончания.",
       "stopWhen": "Голос сел или больно — остановитесь.",
+      "evidence": "C",
+      "silent": false,
+      "silentAlternative": "diction.exaggerate",
+      "passage": "Утром я открываю окно и слушаю город. Где-то едет трамвай, во дворе смеются дети, на ветке спорят воробьи. Я делаю глубокий вдох, улыбаюсь и спокойно говорю себе: сегодня будет хороший день."
+    },
+    {
+      "id": "breath.count",
+      "block": "breath",
+      "title": "Фраза на одном выдохе",
+      "durationSec": 120,
+      "steps": [
+        "Спокойный вдох носом.",
+        "На выдохе считайте вслух до 5.",
+        "Затем до 7, потом до 10.",
+        "Остановитесь до того, как воздух кончился."
+      ],
+      "feel": "Живот подбирается постепенно, горло свободно.",
+      "commonMistake": "Дожимать последние слова на остатке воздуха.",
+      "stopWhen": "Кружится голова или першит — дышите обычно.",
+      "evidence": "C",
+      "silent": false,
+      "silentAlternative": "breath.hand"
+    },
+    {
+      "id": "voice.hum",
+      "block": "voice",
+      "title": "Мычание «м-м-м»",
+      "durationSec": 180,
+      "steps": [
+        "Губы сомкнуты, зубы разомкнуты.",
+        "Тихое «м-м-м» на удобной высоте.",
+        "Затем «ма-мо-му».",
+        "Затем слово «мама»."
+      ],
+      "feel": "Щекотка в губах, у носа и в скулах, а не в горле.",
+      "commonMistake": "Сжатые зубы и низкий давящий звук.",
+      "stopWhen": "Першит, саднит или больно — остановитесь.",
+      "evidence": "B",
+      "silent": false,
+      "silentAlternative": "breath.hand"
+    },
+    {
+      "id": "voice.trill",
+      "block": "voice",
+      "title": "Губная трель «брр»",
+      "durationSec": 180,
+      "steps": [
+        "Расслабьте губы и подуйте, чтобы они задрожали.",
+        "Добавьте голос.",
+        "Если не выходит — слегка поддержите щёки пальцами.",
+        "Попробуйте плавно вверх и вниз."
+      ],
+      "feel": "Губы трясутся сами, челюсть мягкая.",
+      "commonMistake": "Сжимать губы и дуть с силой.",
+      "stopWhen": "Першит, саднит или больно — остановитесь.",
+      "evidence": "B",
+      "silent": false,
+      "silentAlternative": "breath.hand"
+    },
+    {
+      "id": "voice.glide",
+      "block": "voice",
+      "title": "Долгий звук и скольжение",
+      "durationSec": 180,
+      "steps": [
+        "Мягкое «и» на удобной высоте, сколько комфортно.",
+        "Плавно снизу вверх.",
+        "Плавно сверху вниз.",
+        "По 2 раза, негромко."
+      ],
+      "feel": "Звук ровный, без толчка в начале.",
+      "commonMistake": "Тянуть до последнего воздуха и сравнивать себя с другими.",
+      "stopWhen": "Голос срывается, першит или больно — остановитесь.",
+      "evidence": "A",
+      "silent": false,
+      "silentAlternative": "breath.hand"
+    },
+    {
+      "id": "speech.walk",
+      "block": "speech",
+      "title": "Чтение на ходу",
+      "durationSec": 120,
+      "steps": [
+        "Идите спокойным шагом.",
+        "Одна фраза на 3–4 шага.",
+        "Вдох — на следующий шаг.",
+        "Читайте текст ниже."
+      ],
+      "passage": "Утром я открываю окно и слушаю город. Где-то едет трамвай, во дворе смеются дети, на ветке спорят воробьи. Я делаю глубокий вдох, улыбаюсь и спокойно говорю себе: сегодня будет хороший день.",
+      "feel": "Дыхание и речь не спорят.",
+      "commonMistake": "Ускорять шаг вместе с речью.",
+      "stopWhen": "Сбилось дыхание или больно — остановитесь.",
       "evidence": "C",
       "silent": false,
       "silentAlternative": "diction.exaggerate"
@@ -116,11 +208,191 @@
         "voice.straw",
         "diction.twisters"
       ]
+    },
+    {
+      "id": 3,
+      "title": "Занятие 3. Звук в маске",
+      "full": [
+        "breath.count",
+        "voice.hum",
+        "diction.exaggerate",
+        "speech.read"
+      ],
+      "short": [
+        "breath.count",
+        "voice.hum",
+        "diction.exaggerate"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Занятие 4. Мычание и скороговорки",
+      "full": [
+        "breath.count",
+        "voice.hum",
+        "diction.twisters",
+        "speech.read"
+      ],
+      "short": [
+        "breath.count",
+        "voice.hum",
+        "diction.twisters"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Занятие 5. Трель и шаг",
+      "full": [
+        "breath.hand",
+        "voice.trill",
+        "diction.twisters",
+        "speech.walk"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.trill",
+        "diction.twisters"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Занятие 6. Лёгкие губы",
+      "full": [
+        "breath.count",
+        "voice.trill",
+        "diction.exaggerate",
+        "speech.read"
+      ],
+      "short": [
+        "breath.count",
+        "voice.trill",
+        "diction.exaggerate"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Занятие 7. Ровный звук",
+      "full": [
+        "breath.count",
+        "voice.glide",
+        "diction.twisters",
+        "speech.walk"
+      ],
+      "short": [
+        "breath.count",
+        "voice.glide",
+        "diction.twisters"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Занятие 8. Повторение: трубочка",
+      "full": [
+        "breath.hand",
+        "voice.straw",
+        "diction.twisters",
+        "speech.read"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.straw",
+        "diction.twisters"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Занятие 9. Повторение: мычание",
+      "full": [
+        "breath.count",
+        "voice.hum",
+        "diction.twisters",
+        "speech.walk"
+      ],
+      "short": [
+        "breath.count",
+        "voice.hum",
+        "diction.twisters"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Занятие 10. Повторение: трель",
+      "full": [
+        "breath.count",
+        "voice.trill",
+        "diction.exaggerate",
+        "speech.read"
+      ],
+      "short": [
+        "breath.count",
+        "voice.trill",
+        "diction.exaggerate"
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Занятие 11. Скольжение на ходу",
+      "full": [
+        "breath.count",
+        "voice.glide",
+        "diction.twisters",
+        "speech.walk"
+      ],
+      "short": [
+        "breath.count",
+        "voice.glide",
+        "diction.twisters"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Занятие 12. Свободный голос",
+      "full": [
+        "breath.hand",
+        "voice.straw",
+        "diction.twisters",
+        "speech.read"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.straw",
+        "diction.twisters"
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Занятие 13. Всё вместе",
+      "full": [
+        "breath.count",
+        "voice.trill",
+        "diction.twisters",
+        "speech.walk"
+      ],
+      "short": [
+        "breath.count",
+        "voice.trill",
+        "diction.twisters"
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Занятие 14. Итог курса",
+      "full": [
+        "breath.count",
+        "voice.glide",
+        "diction.exaggerate",
+        "speech.read"
+      ],
+      "short": [
+        "breath.count",
+        "voice.glide",
+        "diction.exaggerate"
+      ]
     }
   ],
   "drills": [
     {
-      "text": "От топота копыт пыль по полю летит.",
+      "text": "На дворе трава, на траве дрова.",
       "group": null
     },
     {
@@ -128,20 +400,60 @@
       "group": null
     },
     {
+      "text": "От топота копыт пыль по полю летит.",
+      "group": "bilabial"
+    },
+    {
       "text": "Бык тупогуб, тупогубенький бычок, у быка бела губа была тупа.",
-      "group": null
+      "group": "bilabial"
+    },
+    {
+      "text": "Пётр Петрович Петров поймал перепела.",
+      "group": "bilabial"
+    },
+    {
+      "text": "Флот плывёт к родной земле, флаг на каждом корабле.",
+      "group": "labiodental"
+    },
+    {
+      "text": "Вакула бабу обувал, а баба Вакулу обувала.",
+      "group": "labiodental"
+    },
+    {
+      "text": "Фаина в фойе фыркнула на филина.",
+      "group": "labiodental"
     },
     {
       "text": "Сшит колпак не по-колпаковски.",
-      "group": "sibilant"
+      "group": "dental"
     },
     {
       "text": "Сеня с Саней в сетях сома с усами везут.",
-      "group": "sibilant"
+      "group": "dental"
     },
     {
-      "text": "Цапля чахла, цапля сохла, цапля сдохла.",
-      "group": "sibilant"
+      "text": "Цапля чахла, цапля сохла.",
+      "group": "dental"
+    },
+    {
+      "text": "Наш Полкан попал в капкан.",
+      "group": "dental"
+    },
+    {
+      "text": "Карл у Клары украл кораллы, а Клара у Карла украла кларнет.",
+      "group": "alveolar"
+    },
+    {
+      "text": "Тридцать три корабля лавировали, лавировали, да не вылавировали.",
+      "group": "alveolar"
+    },
+    {
+      "text": "Около кола колокола.",
+      "group": "alveolar"
+    },
+    {
+      "text": "Полили лилию, видела Лидия.",
+      "group": "alveolar"
     },
     {
       "text": "Шла Саша по шоссе и сосала сушку.",
@@ -156,28 +468,16 @@
       "group": "hushing"
     },
     {
-      "text": "Карл у Клары украл кораллы, а Клара у Карла украла кларнет.",
-      "group": "r"
+      "text": "Майка мыла чайку, чайка — Майку.",
+      "group": "palatal"
     },
     {
-      "text": "На дворе трава, на траве дрова.",
-      "group": "r"
+      "text": "Бойкий строй у новой стройки.",
+      "group": "palatal"
     },
     {
-      "text": "Тридцать три корабля лавировали, лавировали, да не вылавировали.",
-      "group": "r"
-    },
-    {
-      "text": "Мила мыла мишку мылом.",
-      "group": "l"
-    },
-    {
-      "text": "Около кола колокола.",
-      "group": "l"
-    },
-    {
-      "text": "Полили лилию, видела Лидия.",
-      "group": "l"
+      "text": "Йог в Ялте ел йогурт.",
+      "group": "palatal"
     },
     {
       "text": "Ехал Грека через реку, видит Грека — в реке рак.",
