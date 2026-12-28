@@ -187,3 +187,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - 2026-12-28: exercise screen shows 'Почитать: <article>' links (RelatedArticles in knowledge_screen.dart, via exerciseExtra; articles loaded once). Test checks all article exercise ids exist. 212 tests green.
 - 2026-12-28: every catalog exercise now linked from at least one article (articles.json exercises lists extended; intonation/posture/warm-up/biz mapped to closest existing articles - candidates for dedicated articles).
 - 2026-12-28: articles 20 (+intonation, posture; inton.*/posture.* relinked). Today: quick-start card (streakHint + 'Быстрый старт серии, 3 минуты' -> short variant). 213 tests. Pushed to main by user request; installed on phone 2602BPC18G and tablet TB375FC (arm64).
+- 2026-12-28: article pausebreath (21 articles; breath groups, Rochet-Capellan & Fuchs 2013).
