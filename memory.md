@@ -189,3 +189,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - 2026-12-28: articles 20 (+intonation, posture; inton.*/posture.* relinked). Today: quick-start card (streakHint + 'Быстрый старт серии, 3 минуты' -> short variant). 213 tests. Pushed to main by user request; installed on phone 2602BPC18G and tablet TB375FC (arm64).
 - 2026-12-28: article pausebreath (21 articles; breath groups, Rochet-Capellan & Fuchs 2013).
 - 2026-12-28: article phraseend (22 articles).
+- 2026-12-28: article lists (23 articles).
