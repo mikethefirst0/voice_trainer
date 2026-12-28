@@ -242,6 +242,55 @@ class _Spark extends CustomPainter {
   bool shouldRepaint(_Spark old) => old.v != v || old.color != color;
 }
 
+/// Compact self-test summary for the «Прогресс» tab; hidden when empty.
+class TestsProgressCard extends StatelessWidget {
+  const TestsProgressCard({super.key, required this.store});
+
+  final TestStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = [
+      for (final t in selfTests)
+        if (store.of(t.id).isNotEmpty) t,
+    ];
+    if (done.isEmpty) return const SizedBox.shrink();
+    final color = Theme.of(context).colorScheme.primary;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Тесты', style: Theme.of(context).textTheme.titleMedium),
+            for (final t in done) ...[
+              const SizedBox(height: 8),
+              Text(
+                '${t.title}: ${fmtValue(store.of(t.id).last.value)} ${t.unit}'
+                    .trim(),
+              ),
+              if (store.of(t.id).length > 1)
+                Semantics(
+                  label: 'График: ${store.of(t.id).length} замеров',
+                  child: SizedBox(
+                    height: 32,
+                    width: double.infinity,
+                    child: CustomPaint(
+                      painter: _Spark([
+                        for (final r in store.of(t.id)) r.value,
+                      ], color),
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class TestRunScreen extends StatefulWidget {
   const TestRunScreen({
     super.key,

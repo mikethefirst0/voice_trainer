@@ -177,3 +177,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - Release arm64 installed on EQUS8HAMWCINX8CM, 147 tests green.
 - Next: test results chart in Прогресс tab; more exercises toward ~100; more articles.
 - 2026-12-28: catalog 100 exercises; new categories warmup/posture/intonation/business (by id prefix warm./posture./inton./biz.); chips row scrolls horizontally. 203 tests green. Installed on phone.
+- 2026-12-28: Progress tab shows TestsProgressCard (last value + sparkline per passed test, hidden when none). 204 tests green. Next: more articles; catalog content.

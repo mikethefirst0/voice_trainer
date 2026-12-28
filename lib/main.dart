@@ -164,6 +164,7 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ),
           ),
+        TestsProgressCard(store: deps.tests),
         Expanded(
           child: HistoryView(store: deps.history, course: deps.course),
         ),
