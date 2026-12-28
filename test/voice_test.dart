@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voice_trainer/ui/record_panel.dart';
+import 'package:voice_trainer/ui/recordings_screen.dart';
 import 'package:voice_trainer/voice/voice_io.dart';
 
 class FakeVoice implements VoiceIO {
@@ -153,5 +154,26 @@ void main() {
     expect((await s.list()).single.path, a.path);
     await s.deleteAll();
     expect(await s.list(), isEmpty);
+  });
+
+  test('summary: Russian plural and size', () async {
+    final dir = await Directory.systemTemp.createTemp('zv');
+    File mk(int i, int size) =>
+        File('${dir.path}/rec_$i.m4a')..writeAsBytesSync(List.filled(size, 0));
+    expect(recordingsSummary([]), '0 записей · 0,0 МБ');
+    expect(recordingsSummary([mk(1, 1024 * 1024)]), '1 запись · 1,0 МБ');
+    expect(
+      recordingsSummary([mk(1, 10), mk(2, 10), mk(3, 10)]),
+      startsWith('3 записи'),
+    );
+    expect(
+      recordingsSummary([for (var i = 0; i < 11; i++) mk(i, 1)]),
+      startsWith('11 записей'),
+    );
+    expect(
+      recordingsSummary([for (var i = 0; i < 22; i++) mk(i, 1)]),
+      startsWith('22 записи'),
+    );
+    await dir.delete(recursive: true);
   });
 }

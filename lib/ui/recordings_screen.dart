@@ -14,6 +14,22 @@ String recordingTitle(File f) {
   return '$kind · ${m[4]}.${m[3]}.${m[2]} ${m[5]}:${m[6]}';
 }
 
+/// '3 записи · 1,2 МБ'
+String recordingsSummary(List<File> files) {
+  final bytes = files.fold<int>(
+    0,
+    (s, f) => s + (f.existsSync() ? f.lengthSync() : 0),
+  );
+  final mb = (bytes / (1024 * 1024)).toStringAsFixed(1).replaceAll('.', ',');
+  final n = files.length;
+  final word = n % 10 == 1 && n % 100 != 11
+      ? 'запись'
+      : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14))
+      ? 'записи'
+      : 'записей';
+  return '$n $word · $mb МБ';
+}
+
 class RecordingsScreen extends StatefulWidget {
   const RecordingsScreen({super.key, required this.store, required this.voice});
 
@@ -31,6 +47,30 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
   void dispose() {
     widget.voice.stopPlayback();
     super.dispose();
+  }
+
+  Future<void> _deleteAll() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Удалить все записи?'),
+        content: const Text('История занятий и настройки останутся.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Удалить'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await widget.voice.stopPlayback();
+    await widget.store.deleteAll();
+    setState(() => _files = widget.store.list());
   }
 
   Future<void> _delete(File f) async {
@@ -57,7 +97,16 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Мои записи')),
+    appBar: AppBar(
+      title: const Text('Мои записи'),
+      actions: [
+        IconButton(
+          tooltip: 'Удалить все записи',
+          icon: const Icon(Icons.delete_sweep_outlined),
+          onPressed: _deleteAll,
+        ),
+      ],
+    ),
     body: FutureBuilder<List<File>>(
       future: _files,
       builder: (context, snap) {
@@ -69,6 +118,11 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
         final pair = comparisonPair(files);
         return ListView(
           children: [
+            ListTile(
+              leading: const Icon(Icons.sd_storage_outlined),
+              title: Text(recordingsSummary(files)),
+              subtitle: const Text('Хранятся только на этом телефоне'),
+            ),
             if (pair != null)
               ListTile(
                 leading: const Icon(Icons.compare_arrows),
