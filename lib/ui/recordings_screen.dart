@@ -5,6 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../voice/voice_io.dart';
 import 'compare_screen.dart';
 
+/// rec_2026-12-28T13-05-00-000.m4a -> 28.12.2026 13:05
+String recordingTitle(File f) {
+  final m = RegExp(r'(rec|imp)_(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})')
+      .firstMatch(f.path);
+  if (m == null) return f.uri.pathSegments.last;
+  final kind = m[1] == 'imp' ? 'Импровизация' : 'Чтение';
+  return '$kind · ${m[4]}.${m[3]}.${m[2]} ${m[5]}:${m[6]}';
+}
+
 class RecordingsScreen extends StatefulWidget {
   const RecordingsScreen({super.key, required this.store, required this.voice});
 
@@ -22,14 +31,6 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
   void dispose() {
     widget.voice.stopPlayback();
     super.dispose();
-  }
-
-  /// rec_2026-12-28T13-05-00-000.m4a -> 28.12.2026 13:05
-  static String title(File f) {
-    final m = RegExp(r'rec_(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})')
-        .firstMatch(f.path);
-    if (m == null) return f.uri.pathSegments.last;
-    return '${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}';
   }
 
   Future<void> _delete(File f) async {
@@ -94,7 +95,7 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
               ),
             for (final f in files)
               ListTile(
-                title: Text(title(f)),
+                title: Text(recordingTitle(f)),
                 leading: IconButton(
                   tooltip: 'Послушать',
                   icon: const Icon(Icons.play_arrow),

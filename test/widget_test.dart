@@ -49,13 +49,17 @@ void main() {
       used.addAll(
         c.exercises.values.map((e) => e.silentAlternative).whereType<String>(),
       );
+      used.addAll(c.extras);
       expect(used, c.exercises.keys.toSet());
     });
 
     test('speech exercises have a passage to read', () {
-      for (final e in _course().exercises.values.where(
-        (e) => e.block == Block.speech,
-      )) {
+      final c = _course();
+      final inLessons = {for (final l in c.lessons) ...l.full};
+      for (final e
+          in c.exercises.values
+              .where((e) => inLessons.contains(e.id))
+              .where((e) => e.block == Block.speech)) {
         expect(e.passage, isNotNull, reason: e.id);
       }
     });

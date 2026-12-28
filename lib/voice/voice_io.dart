@@ -73,9 +73,10 @@ class RecordingStore {
 
   final Directory dir;
 
-  String newPath(DateTime now) {
+  /// [prefix] 'rec' = course reading (used for before/after), 'imp' = improv.
+  String newPath(DateTime now, {String prefix = 'rec'}) {
     final stamp = now.toIso8601String().replaceAll(RegExp(r'[:.]'), '-');
-    return '${dir.path}${Platform.pathSeparator}rec_$stamp.m4a';
+    return '${dir.path}${Platform.pathSeparator}${prefix}_$stamp.m4a';
   }
 
   Future<List<File>> list() async {
@@ -85,7 +86,9 @@ class RecordingStore {
         .where((e) => e is File && e.path.endsWith('.m4a'))
         .cast<File>()
         .toList();
-    files.sort((a, b) => b.path.compareTo(a.path));
+    // Newest first by the timestamp after the prefix, not by full name.
+    String stamp(File f) => f.uri.pathSegments.last.substring(4);
+    files.sort((a, b) => stamp(b).compareTo(stamp(a)));
     return files;
   }
 

@@ -10,6 +10,7 @@ import 'session/history_store.dart';
 import 'session/profile_store.dart';
 import 'session/reminders.dart';
 import 'ui/data_screen.dart';
+import 'ui/extras_screen.dart';
 import 'ui/history_screen.dart';
 import 'ui/info_screens.dart';
 import 'ui/reminder_screen.dart';
@@ -241,6 +242,24 @@ class _HomeShellState extends State<HomeShell> {
               ReminderScreen(profile: deps.profile, reminders: deps.reminders!),
             ),
           ),
+        ListTile(
+          leading: const Icon(Icons.fitness_center),
+          title: const Text('Дополнительно'),
+          subtitle: const Text('Планка с речью, минута без подготовки'),
+          onTap: () => go(
+            ExtrasScreen(
+              course: deps.course,
+              recordPanel: deps.voice == null || deps.recordings == null
+                  ? null
+                  : () => RecordPanel(
+                      voice: deps.voice!,
+                      pathFor: (now) =>
+                          deps.recordings!.newPath(now, prefix: 'imp'),
+                      clock: widget.clock,
+                    ),
+            ),
+          ),
+        ),
         ListTile(
           leading: const Icon(Icons.info_outline),
           title: const Text('О приложении'),

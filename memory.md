@@ -110,7 +110,7 @@
 
 ## MVP status
 
-All Must items from product brief implemented. Not done: Should items (PDF import - needs real report; plank exercise; 60 s improv topic), release signing, real-device test.
+All Must items from product brief implemented. Not done: PDF import (needs real report), release signing, real-device test.
 
 ## Open for user
 
@@ -123,6 +123,14 @@ All Must items from product brief implemented. Not done: Should items (PDF impor
 
 - Migrated all 18 imports from package:flutter/material.dart to package:material_ui/material_ui.dart (material_ui 1.14.0). flutter analyze: No issues. Tests 58/58. Release arm64 19.1 MB.
 
+## Stage 12 (autopilot): Should items
+
+- course.json: extras [extra.plank, speech.improv], 20 topics. Course.extras/topics, validated.
+- `lib/ui/extras_screen.dart`: 'Дополнительно' in 'Ещё'; health check first (sore/hoarse -> blocked with message); improv = TopicCard (shuffle) + RecordPanel. Not recorded in course history.
+- Improv recordings use prefix imp_ (RecordingStore.newPath(prefix:)); excluded from before/after, included in backup, labelled in list.
+- Fixed: recordings list sorted by full filename -> wrong order across prefixes; now by timestamp.
+- analyze clean, tests 66/66.
+
 ## Next step
 
-Should items: plank-with-speech exercise (optional, staged wall/knees/full), 60 s improv topic. Then real-device smoke test.
+Only items needing the user remain: real-device smoke test, Yandex PDF sample, expert content review, release signing key, push confirmation.

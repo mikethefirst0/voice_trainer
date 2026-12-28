@@ -152,6 +152,8 @@ class Course {
     required List<Exercise> exercises,
     required this.lessons,
     this.drills = const [],
+    this.extras = const [],
+    this.topics = const [],
   }) : exercises = {for (final e in exercises) e.id: e};
 
   factory Course.fromJson(Map<String, dynamic> j) {
@@ -165,6 +167,8 @@ class Course {
       drills: ((j['drills'] as List?) ?? const [])
           .map((e) => Drill.fromJson(e as Map<String, dynamic>))
           .toList(),
+      extras: ((j['extras'] as List?) ?? const []).cast<String>(),
+      topics: ((j['topics'] as List?) ?? const []).cast<String>(),
     );
     course._validate();
     return course;
@@ -174,6 +178,10 @@ class Course {
   final List<Lesson> lessons;
   final List<Drill> drills;
 
+  /// Optional exercises outside the course (Should items).
+  final List<String> extras;
+  final List<String> topics;
+
   void _validate() {
     for (final l in lessons) {
       for (final id in [...l.full, ...l.short]) {
@@ -182,6 +190,11 @@ class Course {
             'Lesson ${l.id} references unknown exercise $id',
           );
         }
+      }
+    }
+    for (final id in extras) {
+      if (!exercises.containsKey(id)) {
+        throw FormatException('Unknown extra exercise $id');
       }
     }
     for (final e in exercises.values) {

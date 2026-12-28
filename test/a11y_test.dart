@@ -11,6 +11,7 @@ import 'package:voice_trainer/session/profile_store.dart';
 import 'package:voice_trainer/ui/compare_screen.dart';
 import 'package:voice_trainer/ui/data_screen.dart';
 import 'package:voice_trainer/ui/exercise_screen.dart';
+import 'package:voice_trainer/ui/extras_screen.dart';
 import 'package:voice_trainer/ui/info_screens.dart';
 import 'package:voice_trainer/ui/record_panel.dart';
 import 'package:voice_trainer/ui/reminder_screen.dart';
@@ -131,6 +132,29 @@ void main() {
         base: null,
         history: HistoryStore(null),
         profile: ProfileStore(null),
+      ),
+    ),
+  );
+  testWidgets('extras', (t) => _pump(t, ExtrasScreen(course: course)));
+  testWidgets(
+    'improv topic',
+    (t) => _pump(
+      t,
+      Scaffold(
+        body: ListView(
+          children: [TopicCard(topics: course.topics, random: Random(1))],
+        ),
+      ),
+    ),
+  );
+  testWidgets(
+    'plank exercise',
+    (t) => _pump(
+      t,
+      ExerciseScreen(
+        exercise: course.exercises['extra.plank']!,
+        index: 0,
+        count: 1,
       ),
     ),
   );
