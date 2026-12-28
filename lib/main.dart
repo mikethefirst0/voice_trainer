@@ -4,6 +4,7 @@ import 'app_deps.dart';
 import 'content/models.dart';
 import 'session/history_store.dart';
 import 'ui/catalog_screen.dart';
+import 'ui/knowledge_screen.dart';
 import 'ui/data_screen.dart';
 import 'ui/exercise_extras.dart';
 import 'ui/extras_screen.dart';
@@ -79,7 +80,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
-  static const _titles = ['Сегодня', 'Каталог', 'Прогресс'];
+  static const _titles = ['Сегодня', 'Каталог', 'Знания', 'Прогресс'];
   late int _track = _initialTrack();
 
   int _initialTrack() {
@@ -370,6 +371,7 @@ class _HomeShellState extends State<HomeShell> {
       body: switch (_tab) {
         0 => today,
         1 => CatalogView(deps: deps, clock: widget.clock),
+        2 => KnowledgeView(deps: deps, clock: widget.clock),
         _ => _progress(deps),
       },
       bottomNavigationBar: NavigationBar(
@@ -380,6 +382,10 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             icon: Icon(Icons.fitness_center),
             label: 'Каталог',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            label: 'Знания',
           ),
           NavigationDestination(icon: Icon(Icons.insights), label: 'Прогресс'),
         ],
