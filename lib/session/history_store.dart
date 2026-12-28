@@ -145,6 +145,28 @@ class HistoryStore {
         .length;
   }
 
+  /// Days in a row with practice, ending today (or yesterday if today has
+  /// no session yet, so the streak is not "lost" before the day is over).
+  int streak(DateTime now) {
+    var d = DateTime(now.year, now.month, now.day);
+    if (!practicedOn(d)) d = d.subtract(const Duration(days: 1));
+    var n = 0;
+    while (practicedOn(d)) {
+      n++;
+      d = DateTime(d.year, d.month, d.day - 1);
+    }
+    return n;
+  }
+
+  /// Distinct practice days among the last [days] days including today.
+  int activeDays(DateTime now, int days) => [
+    for (var i = 0; i < days; i++) DateTime(now.year, now.month, now.day - i),
+  ].where(practicedOn).length;
+
+  /// Sessions that were not abandoned.
+  int get doneCount =>
+      _records.where((r) => r.status != SessionStatus.abandoned).length;
+
   /// FR-2.2: hoarseness reported on 21+ of the last 28 days.
   bool persistentHoarseness(DateTime now) {
     final from = now.subtract(const Duration(days: 28));

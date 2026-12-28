@@ -52,3 +52,62 @@ class HistoryView extends StatelessWidget {
     );
   }
 }
+
+/// Practice streak and a 14-day strip for the «Прогресс» tab.
+class StreakCard extends StatelessWidget {
+  const StreakCard({super.key, required this.store, required this.now});
+
+  final HistoryStore store;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final days = [
+      for (var i = 13; i >= 0; i--) DateTime(now.year, now.month, now.day - i),
+    ];
+    final active = days.where(store.practicedOn).length;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Дней подряд: ${store.streak(now)}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'За 7 дней: ${store.activeDays(now, 7)} · '
+              'всего занятий: ${store.doneCount}',
+            ),
+            const SizedBox(height: 8),
+            Semantics(
+              label: 'За 14 дней занимались $active дней',
+              excludeSemantics: true,
+              child: Row(
+                children: [
+                  for (final d in days)
+                    Expanded(
+                      child: Container(
+                        height: 16,
+                        margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                        decoration: BoxDecoration(
+                          color: store.practicedOn(d)
+                              ? scheme.primary
+                              : scheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
