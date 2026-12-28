@@ -110,7 +110,7 @@
 
 ## MVP status
 
-All Must items from product brief implemented. Not done: Should items (PDF import - needs real report; plank exercise; 60 s improv topic), material_ui migration (18 deprecation infos), release signing, real-device test.
+All Must items from product brief implemented. Not done: Should items (PDF import - needs real report; plank exercise; 60 s improv topic), release signing, real-device test.
 
 ## Open for user
 
@@ -119,6 +119,10 @@ All Must items from product brief implemented. Not done: Should items (PDF impor
 - Expert review of course.json texts, especially self-written drills for Й and Ф/В.
 - Push/repo creation: not done, needs explicit confirmation.
 
+## Stage 11 (autopilot): material_ui
+
+- Migrated all 18 imports from package:flutter/material.dart to package:material_ui/material_ui.dart (material_ui 1.14.0). flutter analyze: No issues. Tests 58/58. Release arm64 19.1 MB.
+
 ## Next step
 
-Real-device smoke test of debug APK; then Should items.
+Should items: plank-with-speech exercise (optional, staged wall/knees/full), 60 s improv topic. Then real-device smoke test.
