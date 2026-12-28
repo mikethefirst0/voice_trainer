@@ -8,6 +8,7 @@ import 'package:voice_trainer/content/models.dart';
 import 'package:voice_trainer/main.dart';
 import 'package:voice_trainer/session/exercise_timer.dart';
 import 'package:voice_trainer/session/history_store.dart';
+import 'package:voice_trainer/session/profile_store.dart';
 import 'package:voice_trainer/ui/exercise_screen.dart';
 
 Course _course() => Course.fromJson(
@@ -32,7 +33,10 @@ void main() {
 
     test('every lesson: full ~10 min, short 3 min, all exercises used', () {
       final c = _course();
-      expect(c.lessons.length, 14);
+      expect(c.tracks.map((t) => (t.id, t.lessonIds.length)), [
+        ('voice', 14),
+        ('improv', 10),
+      ]);
       final used = <String>{};
       for (final l in c.lessons) {
         final full = c.plan(l, Variant.full);
@@ -56,7 +60,9 @@ void main() {
 
     test('speech exercises have a passage to read', () {
       final c = _course();
-      final inLessons = {for (final l in c.lessons) ...l.full};
+      final inLessons = {
+        for (final l in c.lessonsOf(c.tracks.first)) ...l.full,
+      };
       for (final e
           in c.exercises.values
               .where((e) => inLessons.contains(e.id))
@@ -147,7 +153,7 @@ void main() {
     expect(store.records.single.status, SessionStatus.stoppedPain);
     await tester.tap(find.text('Прогресс'));
     await tester.pumpAndSettle();
-    expect(find.text('Занятие 1 · Остановлено'), findsOneWidget);
+    expect(find.text('Занятие 1. Знакомство · Остановлено'), findsOneWidget);
   });
 
   testWidgets('hoarse voice offers silent session', (tester) async {
@@ -226,13 +232,14 @@ void main() {
 
     test('next lesson advances only on done and clamps', () async {
       final s = HistoryStore(null);
-      expect(s.nextLessonIndex(3), 0);
+      expect(s.nextIndexIn([1, 2, 3]), 0);
       await s.add(rec(DateTime(2026), s: SessionStatus.stoppedPain));
-      expect(s.nextLessonIndex(3), 0);
+      expect(s.nextIndexIn([1, 2, 3]), 0);
       await s.add(rec(DateTime(2026)));
-      expect(s.nextLessonIndex(3), 1);
+      expect(s.nextIndexIn([1, 2, 3]), 1);
+      expect(s.nextIndexIn([101, 102]), 0, reason: 'other course unaffected');
       await s.add(rec(DateTime(2026), lesson: 3));
-      expect(s.nextLessonIndex(3), 2);
+      expect(s.nextIndexIn([1, 2, 3]), 2);
     });
 
     test('week count uses distinct days since Monday', () async {
@@ -280,5 +287,31 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(calls, ['HapticFeedback.vibrate']);
     expect(find.text('Дальше'), findsOneWidget);
+  });
+
+  test('course validation rejects unknown lesson in a track', () {
+    final j = jsonDecode(
+      File('assets/course/course.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    (j['courses'] as List).add({
+      'id': 'x',
+      'title': 'x',
+      'lessons': [999],
+    });
+    expect(() => Course.fromJson(j), throwsFormatException);
+  });
+
+  testWidgets('course switch shows improv lesson and hint', (tester) async {
+    final p = ProfileStore(null);
+    await p.setOnboardingDone();
+    await tester.pumpWidget(
+      ZvuchiApp(deps: AppDeps(_course(), HistoryStore(null), profile: p)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Занятие 1. Знакомство'), findsOneWidget);
+    await tester.tap(find.text('Импровизация'));
+    await tester.pumpAndSettle();
+    expect(find.text('Занятие 1. Первая минута'), findsOneWidget);
+    expect(find.textContaining('Советуем начать'), findsOneWidget);
   });
 }

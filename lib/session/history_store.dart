@@ -101,13 +101,17 @@ class HistoryStore {
     await tmp.rename(file.path);
   }
 
-  /// Index of the next lesson: one past the last completed lesson.
-  int nextLessonIndex(int lessonCount) {
-    final done = _records
-        .where((r) => r.status == SessionStatus.done)
-        .map((r) => r.lessonId)
-        .fold<int>(0, (m, id) => id > m ? id : m);
-    return done >= lessonCount ? lessonCount - 1 : done;
+  /// Position in [lessonIds] one past the furthest completed lesson,
+  /// clamped to the last lesson (course repeats its final lesson).
+  int nextIndexIn(List<int> lessonIds) {
+    var furthest = -1;
+    for (final r in _records) {
+      if (r.status != SessionStatus.done) continue;
+      final i = lessonIds.indexOf(r.lessonId);
+      if (i > furthest) furthest = i;
+    }
+    final next = furthest + 1;
+    return next >= lessonIds.length ? lessonIds.length - 1 : next;
   }
 
   /// Completed or partially done sessions in the ISO week containing [now].

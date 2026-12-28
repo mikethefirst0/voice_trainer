@@ -212,6 +212,60 @@
       "evidence": "B",
       "silent": false,
       "silentAlternative": "diction.exaggerate"
+    },
+    {
+      "id": "improv.pause",
+      "block": "speech",
+      "title": "Пауза вместо «э-э»",
+      "durationSec": 120,
+      "steps": [
+        "Возьмите тему ниже и говорите о ней.",
+        "Хочется сказать «э-э», «ну», «как бы» — закройте рот.",
+        "Спокойно вдохните через нос.",
+        "Продолжайте со следующей мысли."
+      ],
+      "feel": "Пауза короткая и спокойная, а не неловкая.",
+      "commonMistake": "Заполнять тишину звуком или ускоряться.",
+      "stopWhen": "Голос сел или больно — остановитесь.",
+      "evidence": "C",
+      "silent": false,
+      "silentAlternative": "diction.exaggerate"
+    },
+    {
+      "id": "improv.story",
+      "block": "speech",
+      "title": "Три слова — история",
+      "durationSec": 120,
+      "steps": [
+        "Посмотрите на три слова ниже.",
+        "Минуту рассказывайте историю, где есть все три.",
+        "Начало, событие, конец — достаточно.",
+        "Нажмите «Другие слова» и повторите."
+      ],
+      "feel": "Мысль ведёт за собой, вы не ищете идеальную фразу.",
+      "commonMistake": "Долго молчать, придумывая «правильную» историю.",
+      "stopWhen": "Голос сел или больно — остановитесь.",
+      "evidence": "C",
+      "silent": false,
+      "silentAlternative": "diction.exaggerate"
+    },
+    {
+      "id": "improv.minute",
+      "block": "speech",
+      "title": "Три темы по минуте",
+      "durationSec": 180,
+      "steps": [
+        "Тема — минута речи по схеме: мысль → причина → пример → вывод.",
+        "Затем «Другая тема» и снова минута.",
+        "Третью тему запишите и послушайте.",
+        "Слушайте одно: закончена ли каждая мысль."
+      ],
+      "feel": "Паузы между частями схемы, голос ровный.",
+      "commonMistake": "Бросать фразу на середине и начинать новую.",
+      "stopWhen": "Голос сел или больно — остановитесь.",
+      "evidence": "B",
+      "silent": false,
+      "silentAlternative": "diction.exaggerate"
     }
   ],
   "lessons": [
@@ -424,6 +478,156 @@
         "voice.glide",
         "diction.exaggerate"
       ]
+    },
+    {
+      "id": 101,
+      "title": "Занятие 1. Первая минута",
+      "full": [
+        "breath.hand",
+        "voice.straw",
+        "improv.pause",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.straw",
+        "improv.pause"
+      ]
+    },
+    {
+      "id": 102,
+      "title": "Занятие 2. История из трёх слов",
+      "full": [
+        "breath.count",
+        "voice.hum",
+        "improv.story",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.count",
+        "voice.hum",
+        "improv.story"
+      ]
+    },
+    {
+      "id": 103,
+      "title": "Занятие 3. Тишина вместо «э-э»",
+      "full": [
+        "breath.hand",
+        "voice.trill",
+        "improv.pause",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.trill",
+        "improv.pause"
+      ]
+    },
+    {
+      "id": 104,
+      "title": "Занятие 4. Сюжет за минуту",
+      "full": [
+        "breath.count",
+        "voice.glide",
+        "improv.story",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.count",
+        "voice.glide",
+        "improv.story"
+      ]
+    },
+    {
+      "id": 105,
+      "title": "Занятие 5. Мысль до конца",
+      "full": [
+        "breath.hand",
+        "voice.straw",
+        "improv.pause",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.straw",
+        "improv.pause"
+      ]
+    },
+    {
+      "id": 106,
+      "title": "Занятие 6. Неожиданные слова",
+      "full": [
+        "breath.count",
+        "voice.hum",
+        "improv.story",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.count",
+        "voice.hum",
+        "improv.story"
+      ]
+    },
+    {
+      "id": 107,
+      "title": "Занятие 7. Спокойные паузы",
+      "full": [
+        "breath.hand",
+        "voice.trill",
+        "improv.pause",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.trill",
+        "improv.pause"
+      ]
+    },
+    {
+      "id": 108,
+      "title": "Занятие 8. Длинная история",
+      "full": [
+        "breath.count",
+        "voice.glide",
+        "improv.story",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.count",
+        "voice.glide",
+        "improv.story"
+      ]
+    },
+    {
+      "id": 109,
+      "title": "Занятие 9. Без подготовки",
+      "full": [
+        "breath.hand",
+        "voice.straw",
+        "improv.pause",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.straw",
+        "improv.pause"
+      ]
+    },
+    {
+      "id": 110,
+      "title": "Занятие 10. Итог курса",
+      "full": [
+        "breath.count",
+        "voice.hum",
+        "improv.story",
+        "improv.minute"
+      ],
+      "short": [
+        "breath.count",
+        "voice.hum",
+        "improv.story"
+      ]
     }
   ],
   "drills": [
@@ -565,5 +769,75 @@
     "Как я справляюсь с волнением",
     "Лучшее место для прогулки",
     "Что я хотел бы рассказать себе десять лет назад"
+  ],
+  "words": [
+    "ключ",
+    "дождь",
+    "поезд",
+    "бабушка",
+    "кот",
+    "письмо",
+    "гора",
+    "зонт",
+    "лампа",
+    "мост",
+    "яблоко",
+    "телефон",
+    "рынок",
+    "снег",
+    "часы",
+    "лодка",
+    "музей",
+    "пирог",
+    "собака",
+    "окно",
+    "книга",
+    "река",
+    "велосипед",
+    "шарф",
+    "сосед",
+    "звезда",
+    "чемодан",
+    "сад",
+    "автобус",
+    "гитара"
+  ],
+  "courses": [
+    {
+      "id": "voice",
+      "title": "Голос и дикция",
+      "lessons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "improv",
+      "title": "Импровизация",
+      "lessons": [
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ]
+    }
   ]
 }

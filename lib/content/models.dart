@@ -123,6 +123,20 @@ class Exercise {
   );
 }
 
+class CourseTrack {
+  const CourseTrack(this.id, this.title, this.lessonIds);
+
+  factory CourseTrack.fromJson(Map<String, dynamic> j) => CourseTrack(
+    j['id'] as String,
+    j['title'] as String,
+    (j['lessons'] as List).cast<int>(),
+  );
+
+  final String id;
+  final String title;
+  final List<int> lessonIds;
+}
+
 class Lesson {
   const Lesson({
     required this.id,
@@ -154,7 +168,14 @@ class Course {
     this.drills = const [],
     this.extras = const [],
     this.topics = const [],
-  }) : exercises = {for (final e in exercises) e.id: e};
+    this.words = const [],
+    List<CourseTrack>? tracks,
+  }) : exercises = {for (final e in exercises) e.id: e},
+       tracks =
+           tracks ??
+           [
+             CourseTrack('main', 'Курс', [for (final l in lessons) l.id]),
+           ];
 
   factory Course.fromJson(Map<String, dynamic> j) {
     final course = Course(
@@ -169,6 +190,10 @@ class Course {
           .toList(),
       extras: ((j['extras'] as List?) ?? const []).cast<String>(),
       topics: ((j['topics'] as List?) ?? const []).cast<String>(),
+      words: ((j['words'] as List?) ?? const []).cast<String>(),
+      tracks: (j['courses'] as List?)
+          ?.map((e) => CourseTrack.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
     course._validate();
     return course;
@@ -181,6 +206,14 @@ class Course {
   /// Optional exercises outside the course (Should items).
   final List<String> extras;
   final List<String> topics;
+  final List<String> words;
+
+  /// Courses in recommended order; defaults to one course with all lessons.
+  final List<CourseTrack> tracks;
+
+  List<Lesson> lessonsOf(CourseTrack t) => [
+    for (final id in t.lessonIds) lessons.firstWhere((l) => l.id == id),
+  ];
 
   void _validate() {
     for (final l in lessons) {
@@ -189,6 +222,17 @@ class Course {
           throw FormatException(
             'Lesson ${l.id} references unknown exercise $id',
           );
+        }
+      }
+    }
+    final lessonIds = {for (final l in lessons) l.id};
+    if (lessonIds.length != lessons.length) {
+      throw const FormatException('Duplicate lesson id');
+    }
+    for (final t in tracks) {
+      for (final id in t.lessonIds) {
+        if (!lessonIds.contains(id)) {
+          throw FormatException('Course ${t.id} references unknown lesson $id');
         }
       }
     }

@@ -126,6 +126,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
+  int _track = 0;
   DateTime? _hoarseWarnedAt;
 
   Future<void> _start(Lesson lesson, Variant v) async {
@@ -149,11 +150,35 @@ class _HomeShellState extends State<HomeShell> {
             ),
           );
         }
-        if (e.block == Block.speech && voice != null && recs != null) {
-          return RecordPanel(
-            voice: voice,
-            pathFor: recs.newPath,
-            clock: widget.clock,
+        final improv = e.id.startsWith('improv.');
+        final prompt = switch (e.id) {
+          'improv.story' => TopicCard(
+            topics: d.course.words,
+            random: Random(),
+            count: 3,
+            label: 'Три слова',
+            nextLabel: 'Другие слова',
+          ),
+          'improv.pause' || 'improv.minute' => TopicCard(
+            topics: d.course.topics,
+            random: Random(),
+          ),
+          _ => null,
+        };
+        final panel = e.block == Block.speech && voice != null && recs != null
+            ? RecordPanel(
+                voice: voice,
+                // Improv recordings stay out of the before/after comparison.
+                pathFor: improv
+                    ? (now) => recs.newPath(now, prefix: 'imp')
+                    : recs.newPath,
+                clock: widget.clock,
+              )
+            : null;
+        if (prompt != null || panel != null) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [?prompt, ?panel],
           );
         }
         return const SizedBox.shrink();
@@ -207,7 +232,9 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ),
           ),
-        Expanded(child: HistoryView(store: deps.history)),
+        Expanded(
+          child: HistoryView(store: deps.history, course: deps.course),
+        ),
       ],
     );
   }
@@ -295,12 +322,34 @@ class _HomeShellState extends State<HomeShell> {
         },
       );
     }
-    final lessons = deps.course.lessons;
-    final lesson = lessons[deps.history.nextLessonIndex(lessons.length)];
+    final tracks = deps.course.tracks;
+    final track = tracks[_track.clamp(0, tracks.length - 1)];
+    final lessons = deps.course.lessonsOf(track);
+    final lesson = lessons[deps.history.nextIndexIn(track.lessonIds)];
     final week = deps.history.sessionsThisWeek(widget.clock());
     final today = ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (tracks.length > 1) ...[
+          SegmentedButton<int>(
+            segments: [
+              for (var i = 0; i < tracks.length; i++)
+                ButtonSegment(value: i, label: Text(tracks[i].title)),
+            ],
+            selected: {_track},
+            onSelectionChanged: (s) => setState(() => _track = s.first),
+          ),
+          if (_track > 0 &&
+              deps.history.nextIndexIn(tracks.first.lessonIds) == 0)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'Советуем начать с курса «Голос и дикция»: '
+                'импровизации нужен свободный голос.',
+              ),
+            ),
+          const SizedBox(height: 16),
+        ],
         Text(lesson.title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 16),
         FilledButton(

@@ -4,9 +4,19 @@ import '../content/models.dart';
 import '../session/history_store.dart';
 
 class HistoryView extends StatelessWidget {
-  const HistoryView({super.key, required this.store});
+  const HistoryView({super.key, required this.store, this.course});
 
   final HistoryStore store;
+
+  /// Used to show lesson titles; falls back to the lesson number.
+  final Course? course;
+
+  String _title(int lessonId) {
+    for (final l in course?.lessons ?? const <Lesson>[]) {
+      if (l.id == lessonId) return l.title;
+    }
+    return 'Занятие $lessonId';
+  }
 
   static String label(SessionRecord r) {
     if (r.status == SessionStatus.stoppedPain) return 'Остановлено';
@@ -35,7 +45,7 @@ class HistoryView extends StatelessWidget {
         final date =
             '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
         return ListTile(
-          title: Text('Занятие ${r.lessonId} · ${label(r)}'),
+          title: Text('${_title(r.lessonId)} · ${label(r)}'),
           subtitle: Text(date),
         );
       },

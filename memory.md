@@ -145,8 +145,14 @@ All Must items from product brief implemented. Not done: PDF import (needs real 
 - ProfileStore.retestDue (21 days from report date); home card links to Yandex screen. Import now saves report date, not save time.
 - Tests 76/76.
 
+## Stage 15 (autopilot): improv course
+
+- course.json: `courses` [voice (lessons 1-14), improv (101-110)], 3 new exercises improv.pause / improv.story / improv.minute (C/C/B), 30 `words`. Improv lesson = breath + voice warm-up + pause|story + minute (~10 min; short 3x60 s).
+- Models: CourseTrack, Course.tracks (default single track), lessonsOf(); validation for unknown lesson ids and duplicates. HistoryStore.nextIndexIn(lessonIds) per course; old nextLessonIndex removed.
+- Home: SegmentedButton course switch (not persisted; decision: always open, hint to start with voice if voice course not started). Improv exercises get TopicCard (topic or 3 words) + RecordPanel with imp_ prefix.
+- History shows lesson titles instead of numbers.
+- Tests 78/78, analyze clean.
+
 ## Next step
 
-Improv course on the same engine (course selector, separate lesson progress).
-
-Pending on hardware: install release APK on phone 2602BPC18G when unlocked/connected.
+Candidates: persist selected course; 'Выступление' course (needs video - bigger); English UI. Pending on hardware: install release APK on phone 2602BPC18G.

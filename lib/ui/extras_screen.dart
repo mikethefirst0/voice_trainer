@@ -85,26 +85,42 @@ class ExtrasScreen extends StatelessWidget {
   );
 }
 
+/// Random prompt: one topic, or several words joined (e.g. three words).
 class TopicCard extends StatefulWidget {
-  const TopicCard({super.key, required this.topics, required this.random});
+  const TopicCard({
+    super.key,
+    required this.topics,
+    required this.random,
+    this.count = 1,
+    this.label = 'Тема',
+    this.nextLabel = 'Другая тема',
+  });
 
   final List<String> topics;
   final Random random;
+  final int count;
+  final String label;
+  final String nextLabel;
 
   @override
   State<TopicCard> createState() => _TopicCardState();
 }
 
 class _TopicCardState extends State<TopicCard> {
-  late int _i = widget.random.nextInt(widget.topics.length);
+  late List<String> _cur = _pick();
+
+  List<String> _pick() {
+    final pool = [...widget.topics]..shuffle(widget.random);
+    return pool.take(widget.count).toList();
+  }
 
   void _next() {
-    if (widget.topics.length < 2) return;
-    var n = _i;
-    while (n == _i) {
-      n = widget.random.nextInt(widget.topics.length);
+    if (widget.topics.length <= widget.count) return;
+    var n = _pick();
+    while (n.join() == _cur.join()) {
+      n = _pick();
     }
-    setState(() => _i = n);
+    setState(() => _cur = n);
   }
 
   @override
@@ -117,13 +133,13 @@ class _TopicCardState extends State<TopicCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Тема', style: theme.textTheme.labelLarge),
+            Text(widget.label, style: theme.textTheme.labelLarge),
             const SizedBox(height: 4),
-            Text(widget.topics[_i], style: theme.textTheme.titleLarge),
+            Text(_cur.join(' · '), style: theme.textTheme.titleLarge),
             TextButton.icon(
               onPressed: _next,
               icon: const Icon(Icons.shuffle),
-              label: const Text('Другая тема'),
+              label: Text(widget.nextLabel),
             ),
           ],
         ),
