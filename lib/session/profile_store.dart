@@ -18,6 +18,10 @@ class ProfileStore {
   final Directory? dir;
   Set<SoundGroup> _mine = {};
   YandexResult? _yandex;
+  int? _reminderMinutes;
+
+  /// Minutes since midnight of the daily reminder; null when off.
+  int? get reminderMinutes => _reminderMinutes;
 
   Set<SoundGroup> get mySounds => Set.unmodifiable(_mine);
   YandexResult? get yandex => _yandex;
@@ -37,6 +41,7 @@ class ProfileStore {
     try {
       final j = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
       _mine = _groups(j['mySounds']);
+      _reminderMinutes = j['reminderMinutes'] as int?;
       final y = j['yandex'] as Map<String, dynamic>?;
       if (y != null) {
         _yandex = YandexResult(
@@ -66,7 +71,13 @@ class ProfileStore {
     await _save();
   }
 
+  Future<void> setReminder(int? minutes) async {
+    _reminderMinutes = minutes;
+    await _save();
+  }
+
   Future<void> clear() async {
+    _reminderMinutes = null;
     _mine = {};
     _yandex = null;
     final file = _file;
@@ -83,6 +94,7 @@ class ProfileStore {
       jsonEncode({
         'schemaVersion': 1,
         'mySounds': [for (final g in _mine) g.name],
+        if (_reminderMinutes != null) 'reminderMinutes': _reminderMinutes,
         if (y != null)
           'yandex': {
             'date': y.date.toIso8601String(),

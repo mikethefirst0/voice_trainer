@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../session/backup.dart';
 import '../session/history_store.dart';
 import '../session/profile_store.dart';
+import '../session/reminders.dart';
 import '../voice/voice_io.dart';
 
 typedef SaveBytes = Future<bool> Function(String name, Uint8List bytes);
@@ -32,6 +33,7 @@ class DataScreen extends StatefulWidget {
     required this.history,
     required this.profile,
     this.recordings,
+    this.reminders,
     this.clock = DateTime.now,
     this.save = _defaultSave,
     this.pick = _defaultPick,
@@ -42,6 +44,7 @@ class DataScreen extends StatefulWidget {
   final HistoryStore history;
   final ProfileStore profile;
   final RecordingStore? recordings;
+  final Reminders? reminders;
   final DateTime Function() clock;
   final SaveBytes save;
   final PickBytes pick;
@@ -145,6 +148,7 @@ class _DataScreenState extends State<DataScreen> {
       await widget.history.clear();
       await widget.profile.clear();
       await widget.recordings?.deleteAll();
+      await widget.reminders?.cancel();
       _say('Все данные удалены');
     });
   }

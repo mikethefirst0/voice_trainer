@@ -78,6 +78,13 @@
 - Fixed: progress indicator was spinning under confirmation dialogs; confirmations now precede work.
 - Tests 32/32.
 
+## Stage 8 (autopilot)
+
+- `lib/session/reminders.dart`: Reminders interface; DeviceReminders on flutter_local_notifications 23.2.0 (named-arg API: initialize(settings:), zonedSchedule(id:, scheduledDate:, ...), cancel(id:)), timezone 0.11.2, flutter_timezone 5.1.1. Inexact daily, DateTimeComponents.time. nextDaily() pure + DST-safe.
+- reminderMinutes stored in profile.json. `lib/ui/reminder_screen.dart` (default 19:00, denied -> snackbar). Delete all also cancels reminder.
+- Android: compileSdk=37 (required by plugin + androidx.core 1.19), minSdk=26, core library desugaring 2.1.4, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, plugin receivers. No exact-alarm permission.
+- Debug arm64 APK builds. Tests 37/37.
+
 ## Next step
 
-Stage 8: daily reminder (flutter_local_notifications, inexact), then lessons 3-14 content, onboarding, about/disclaimer screen.
+Stage 9: lessons 3-14 content, onboarding (disclaimer, my sounds, baseline recording, reminder), about screen with sources and image licenses, blind before/after comparison (FR-4.3).

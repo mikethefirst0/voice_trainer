@@ -8,8 +8,10 @@ import 'content/course_repository.dart';
 import 'content/models.dart';
 import 'session/history_store.dart';
 import 'session/profile_store.dart';
+import 'session/reminders.dart';
 import 'ui/data_screen.dart';
 import 'ui/history_screen.dart';
+import 'ui/reminder_screen.dart';
 import 'ui/record_panel.dart';
 import 'ui/recordings_screen.dart';
 import 'voice/voice_io.dart';
@@ -26,6 +28,7 @@ class AppDeps {
     this.recordings,
     ProfileStore? profile,
     this.base,
+    this.reminders,
   }) : profile = profile ?? ProfileStore(null);
 
   final Course course;
@@ -38,6 +41,7 @@ class AppDeps {
 
   /// App data directory; null in in-memory tests.
   final Directory? base;
+  final Reminders? reminders;
 
   static Future<AppDeps> load() async {
     final course = await loadCourse();
@@ -56,6 +60,7 @@ class AppDeps {
       recordings: recordings,
       profile: profile,
       base: Directory(dir.path),
+      reminders: DeviceReminders(),
     );
   }
 }
@@ -227,6 +232,14 @@ class _HomeShellState extends State<HomeShell> {
           onTap: () =>
               go(YandexTestScreen(profile: deps.profile, clock: widget.clock)),
         ),
+        if (deps.reminders != null)
+          ListTile(
+            leading: const Icon(Icons.notifications_outlined),
+            title: const Text('Напоминание'),
+            onTap: () => go(
+              ReminderScreen(profile: deps.profile, reminders: deps.reminders!),
+            ),
+          ),
         ListTile(
           leading: const Icon(Icons.folder_outlined),
           title: const Text('Данные'),
@@ -237,6 +250,7 @@ class _HomeShellState extends State<HomeShell> {
               history: deps.history,
               profile: deps.profile,
               recordings: deps.recordings,
+                reminders: deps.reminders,
               clock: widget.clock,
             ),
           ),
