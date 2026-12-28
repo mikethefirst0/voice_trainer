@@ -196,3 +196,8 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - 2026-12-28: articles outline, ending, mic, gestures (30 articles); ideas from jw.org 'Benefit From Theocratic Ministry School Education' paraphrased, not copied. Pending from that analysis: exercises (accurate reading w/ partner, stress in unfamiliar words, stepwise fluency, tempo flexibility, retell with gestures, two endings).
 - 2026-12-28: +6 exercises (speech.accurate, diction.stress, speech.fluency, speech.tempo, perf.gestures, perf.ending; evidence C) -> catalog 106; linked to articles. 219 tests green.
 - 2026-12-28 UI pass: lib/ui/theme.dart (seed #F0643C from icon, vibrant scheme, dark mode, stadium 56dp buttons, 24dp cards, FadeForwards transitions), lib/ui/haptics.dart (Haptics.selection/tap/confirm/success + Pressable springy scale), lib/ui/today_hero.dart (gradient hero, animated ring/progress, breathing flame), DoneScreen celebrate check + success haptic, tab AnimatedSwitcher, nav labels clamped to 1.0 text scale (Progress wrapped). Custom font skipped (only variable TTF available). Next UI ideas: Pressable on catalog/knowledge cards, animated favourite star, shape-morph timer, light-mode screenshot check.
+
+## 2026-12-28 PressScale + release 1.1.0
+- PressScale (Listener+AnimatedScale) in lib/ui/haptics.dart; catalog items now Cards; knowledge cards springy; Haptics.tap on open.
+- Policy: fully automatic pipeline (push, release, install) without user confirmation for this project.
+- Released v1.1.0 (1.1.0+2), installed on phone and tablet. Next: animated favourite star, light-mode check.
