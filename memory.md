@@ -193,3 +193,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - 2026-12-28: article fasttopic (24 articles).
 - 2026-12-28: article outdoor (25 articles; Lombard effect).
 - 2026-12-28: article indoor (26 articles).
+- 2026-12-28: articles outline, ending, mic, gestures (30 articles); ideas from jw.org 'Benefit From Theocratic Ministry School Education' paraphrased, not copied. Pending from that analysis: exercises (accurate reading w/ partner, stress in unfamiliar words, stepwise fluency, tempo flexibility, retell with gestures, two endings).
