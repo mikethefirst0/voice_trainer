@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_deps.dart';
+import 'haptics.dart';
 import 'catalog_screen.dart';
 
 class ArticleSource {
@@ -107,20 +108,25 @@ class _KnowledgeViewState extends State<KnowledgeView> {
                 child: Text('Ничего не найдено', textAlign: TextAlign.center),
               ),
             for (final a in list)
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.menu_book_outlined),
-                  title: Text(a.title),
-                  subtitle: Text(a.summary),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => ArticleScreen(
-                        article: a,
-                        deps: widget.deps,
-                        clock: widget.clock,
-                      ),
-                    ),
+              PressScale(
+                child: Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(a.title),
+                    subtitle: Text(a.summary),
+                    onTap: () {
+                      Haptics.tap();
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => ArticleScreen(
+                            article: a,
+                            deps: widget.deps,
+                            clock: widget.clock,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),

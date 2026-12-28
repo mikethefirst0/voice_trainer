@@ -125,35 +125,43 @@ class _CatalogViewState extends State<CatalogView> {
             ),
           ),
         for (final e in items)
-          ListTile(
-            title: Text(e.title),
-            subtitle: Text(
-              '${e.category.label} · ${_dur(e.durationSec)}'
-              '${e.silent ? ' · без голоса' : ''}',
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Tooltip(
-                  message: 'Уровень доказательности ${e.evidence}',
-                  child: CircleAvatar(radius: 14, child: Text(e.evidence)),
+          PressScale(
+            child: Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: ListTile(
+                title: Text(e.title),
+                subtitle: Text(
+                  '${e.category.label} · ${_dur(e.durationSec)}'
+                  '${e.silent ? ' · без голоса' : ''}',
                 ),
-                IconButton(
-                  tooltip: fav.contains(e.id)
-                      ? 'Убрать из избранного'
-                      : 'В избранное',
-                  isSelected: fav.contains(e.id),
-                  icon: const Icon(Icons.star_border),
-                  selectedIcon: const Icon(Icons.star),
-                  onPressed: () async {
-                    Haptics.selection();
-                    await fav.toggle(e.id);
-                    if (mounted) setState(() {});
-                  },
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Tooltip(
+                      message: 'Уровень доказательности ${e.evidence}',
+                      child: CircleAvatar(radius: 14, child: Text(e.evidence)),
+                    ),
+                    IconButton(
+                      tooltip: fav.contains(e.id)
+                          ? 'Убрать из избранного'
+                          : 'В избранное',
+                      isSelected: fav.contains(e.id),
+                      icon: const Icon(Icons.star_border),
+                      selectedIcon: const Icon(Icons.star),
+                      onPressed: () async {
+                        Haptics.selection();
+                        await fav.toggle(e.id);
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ],
                 ),
-              ],
+                onTap: () {
+                  Haptics.tap();
+                  runSingle(context, widget.deps, e, widget.clock);
+                },
+              ),
             ),
-            onTap: () => runSingle(context, widget.deps, e, widget.clock),
           ),
       ],
     );
