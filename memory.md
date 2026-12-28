@@ -167,4 +167,5 @@ All Must items from product brief implemented. Not done: PDF import (needs real 
 
 ## Next step
 
-Candidates: side-by-side compare of two takes inside perf.take; English UI. Pending on hardware: install release APK on phone 2602BPC18G.
+Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >1). Candidates: English UI.
+- Tests 80/80. Pending on hardware: install release APK on phone 2602BPC18G.

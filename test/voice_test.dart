@@ -109,6 +109,32 @@ void main() {
     expect(find.text('Записать (до 2 минут)'), findsOneWidget);
   });
 
+  testWidgets('second take keeps first: both playable', (tester) async {
+    final v = FakeVoice(granted: true);
+    var n = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: [RecordPanel(voice: v, pathFor: (_) => 'take${++n}.m4a')],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Записать (до 2 минут)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Остановить запись'));
+    await tester.pumpAndSettle();
+    expect(find.text('Дубль 1'), findsNothing, reason: 'single take: plain listen');
+    await tester.tap(find.text('Ещё раз'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Остановить запись'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Дубль 1'));
+    await tester.tap(find.text('Дубль 2'));
+    expect(v.played, ['take1.m4a', 'take2.m4a']);
+  });
+
   test('RecordingStore lists newest first, deletes, wipes', () async {
     final dir = Directory(
       '${(await Directory.systemTemp.createTemp('zv')).path}/recordings',

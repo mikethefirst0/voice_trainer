@@ -26,6 +26,9 @@ class RecordPanel extends StatefulWidget {
 class _RecordPanelState extends State<RecordPanel> {
   _State _state = _State.idle;
   String? _path;
+
+  /// All takes recorded in this panel, oldest first.
+  final List<String> _takes = [];
   double _level = 0;
   StreamSubscription<double>? _levelSub;
   Timer? _limit;
@@ -109,6 +112,7 @@ class _RecordPanelState extends State<RecordPanel> {
     if (!mounted) return;
     setState(() {
       _path = path;
+      if (path != null) _takes.add(path);
       _level = 0;
       _state = path == null ? _State.idle : _State.recorded;
     });
@@ -139,22 +143,41 @@ class _RecordPanelState extends State<RecordPanel> {
                   ),
                 ],
               ),
-              _State.recorded => Row(
+              _State.recorded => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => widget.voice.play(_path!),
-                      icon: const Icon(Icons.play_arrow),
-                      label: const Text('Послушать'),
+                  if (_takes.length > 1)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (var i = 0; i < _takes.length; i++)
+                          OutlinedButton.icon(
+                            onPressed: () => widget.voice.play(_takes[i]),
+                            icon: const Icon(Icons.play_arrow),
+                            label: Text('Дубль ${i + 1}'),
+                          ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _start,
-                      icon: const Icon(Icons.mic),
-                      label: const Text('Ещё раз'),
-                    ),
+                  if (_takes.length > 1) const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => widget.voice.play(_path!),
+                          icon: const Icon(Icons.play_arrow),
+                          label: const Text('Послушать'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _start,
+                          icon: const Icon(Icons.mic),
+                          label: const Text('Ещё раз'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
