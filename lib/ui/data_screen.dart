@@ -8,6 +8,7 @@ import '../session/backup.dart';
 import '../session/history_store.dart';
 import '../session/profile_store.dart';
 import '../session/reminders.dart';
+import '../session/test_store.dart';
 import '../voice/voice_io.dart';
 
 typedef SaveBytes = Future<bool> Function(String name, Uint8List bytes);
@@ -34,6 +35,7 @@ class DataScreen extends StatefulWidget {
     required this.profile,
     this.recordings,
     this.reminders,
+    this.tests,
     this.clock = DateTime.now,
     this.save = _defaultSave,
     this.pick = _defaultPick,
@@ -45,6 +47,7 @@ class DataScreen extends StatefulWidget {
   final ProfileStore profile;
   final RecordingStore? recordings;
   final Reminders? reminders;
+  final TestStore? tests;
   final DateTime Function() clock;
   final SaveBytes save;
   final PickBytes pick;
@@ -123,6 +126,7 @@ class _DataScreenState extends State<DataScreen> {
       await Backup.restore(widget.base!, bytes);
       await widget.history.load();
       await widget.profile.load();
+      await widget.tests?.load();
       _say('Данные восстановлены');
     });
   }
@@ -147,6 +151,7 @@ class _DataScreenState extends State<DataScreen> {
     await _run(() async {
       await widget.history.clear();
       await widget.profile.clear();
+      await widget.tests?.clear();
       await widget.recordings?.deleteAll();
       await widget.reminders?.cancel();
       _say('Все данные удалены');

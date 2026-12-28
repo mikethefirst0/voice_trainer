@@ -8,6 +8,8 @@ import 'package:voice_trainer/content/models.dart';
 import 'package:voice_trainer/main.dart';
 import 'package:voice_trainer/session/history_store.dart';
 import 'package:voice_trainer/session/profile_store.dart';
+import 'package:voice_trainer/session/test_store.dart';
+import 'package:voice_trainer/ui/tests_screen.dart';
 import 'package:voice_trainer/ui/catalog_screen.dart';
 import 'package:voice_trainer/ui/compare_screen.dart';
 import 'package:voice_trainer/ui/data_screen.dart';
@@ -134,6 +136,22 @@ void main() {
         history: HistoryStore(null),
         profile: ProfileStore(null),
       ),
+    ),
+  );
+  for (final st in selfTests) {
+    testWidgets(
+      'test ${st.id}',
+      (t) => _pump(
+        t,
+        TestRunScreen(test: st, store: TestStore(null), clock: DateTime.now),
+      ),
+    );
+  }
+  testWidgets(
+    'tests tab',
+    (t) => _pump(
+      t,
+      Scaffold(body: TestsView(store: TestStore(null), clock: DateTime.now)),
     ),
   );
   testWidgets('extras', (t) => _pump(t, ExtrasScreen(course: course)));

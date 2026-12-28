@@ -5,6 +5,7 @@ import 'content/models.dart';
 import 'session/history_store.dart';
 import 'ui/catalog_screen.dart';
 import 'ui/knowledge_screen.dart';
+import 'ui/tests_screen.dart';
 import 'ui/data_screen.dart';
 import 'ui/exercise_extras.dart';
 import 'ui/extras_screen.dart';
@@ -80,7 +81,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
-  static const _titles = ['Сегодня', 'Каталог', 'Знания', 'Прогресс'];
+  static const _titles = ['Сегодня', 'Тесты', 'Каталог', 'Знания', 'Прогресс'];
   late int _track = _initialTrack();
 
   int _initialTrack() {
@@ -234,6 +235,7 @@ class _HomeShellState extends State<HomeShell> {
               profile: deps.profile,
               recordings: deps.recordings,
               reminders: deps.reminders,
+              tests: deps.tests,
               clock: widget.clock,
             ),
           ),
@@ -370,8 +372,9 @@ class _HomeShellState extends State<HomeShell> {
       ),
       body: switch (_tab) {
         0 => today,
-        1 => CatalogView(deps: deps, clock: widget.clock),
-        2 => KnowledgeView(deps: deps, clock: widget.clock),
+        1 => TestsView(store: deps.tests, clock: widget.clock),
+        2 => CatalogView(deps: deps, clock: widget.clock),
+        3 => KnowledgeView(deps: deps, clock: widget.clock),
         _ => _progress(deps),
       },
       bottomNavigationBar: NavigationBar(
@@ -379,6 +382,10 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.today), label: 'Сегодня'),
+          NavigationDestination(
+            icon: Icon(Icons.assignment_outlined),
+            label: 'Тесты',
+          ),
           NavigationDestination(
             icon: Icon(Icons.fitness_center),
             label: 'Каталог',
