@@ -131,6 +131,14 @@ All Must items from product brief implemented. Not done: PDF import (needs real 
 - Fixed: recordings list sorted by full filename -> wrong order across prefixes; now by timestamp.
 - analyze clean, tests 66/66.
 
+## Stage 13 (autopilot): device test, signing, PDF import
+
+- Release signing: keystore `%USERPROFILE%\.android-keys\zvuchi-release.jks` (alias zvuchi, PKCS12, RSA 4096, 10000 days); passwords in `android/key.properties` (gitignored). Gradle falls back to debug key if the file is absent. BACK UP the jks + key.properties: losing them = no updates for installed app.
+- Phone 2602BPC18G (Android 16): signed APK installed, onboarding + exercise 1 rendered. Then phone locked with PIN (my KEYCODE_POWER) -> could not continue; later disconnected. Lesson 1 fully verified on emulator Medium_Phone_API_36.0 (x64 build): onboarding, health check, 4 exercises, timer run/pause/screen-lock, mic explanation -> system dialog -> record -> listen, done screen, history, recordings, restart persistence, short variant, pain stop.
+- Fixed: AndroidManifest label was mojibake (file once read as ANSI) -> 'Звучи'. Removed merged ACCESS_NETWORK_STATE. Final permissions: RECORD_AUDIO, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, VIBRATE. No INTERNET.
+- Real Yandex report (docs/samples, gitignored): group names differ from research (e.g. 'Свистящие и звуки Т, Д, Н', 'Гласные О, У', 'Баланс резонирования'). `lib/content/yandex_report.dart` parser + keyword mapping (Cyrillic-safe, no \b; 'согласных' != vowels). `lib/content/pdf_text.dart` via pdfrx 3.9.1. Import button on Yandex screen; verified end-to-end on emulator through DocumentsUI picker.
+- Release arm64 25.6 MB (pdfium +6.5 MB). Tests 73/73, analyze clean.
+
 ## Next step
 
-Only items needing the user remain: real-device smoke test, Yandex PDF sample, expert content review, release signing key, push confirmation.
+When phone is unlocked and connected: `adb install -r build\app\outputs\flutter-apk\app-release.apk` and repeat lesson 1 on hardware (real mic, real reminder). Remaining for user: expert content review, push confirmation.

@@ -110,6 +110,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Открыть тест'));
     expect(opened, yandexTestUrl);
+    await tester.scrollUntilVisible(find.text(SoundGroup.hushing.label), 200);
     await tester.tap(find.text(SoundGroup.hushing.label));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Сохранить результат'));
@@ -119,5 +120,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(p.yandex!.difficult, {SoundGroup.hushing});
     expect(p.mySounds, isEmpty);
+  });
+
+  testWidgets('PDF import fills groups and shows unmapped ones', (tester) async {
+    final p = ProfileStore(null);
+    final text = File('test/fixtures/yandex_report_pdfjs.txt').readAsStringSync();
+    await tester.pumpWidget(
+      MaterialApp(home: YandexTestScreen(profile: p, pickReport: () async => text)),
+    );
+    await tester.tap(find.text('Загрузить PDF-отчёт'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('разборчивость 93%'), findsOneWidget);
+    expect(find.textContaining('Баланс резонирования: 1 (в «Мои звуки» не входит)'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text(SoundGroup.alveolar.label), 200);
+    final tile = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, SoundGroup.alveolar.label),
+    );
+    expect(tile.value, isTrue);
+  });
+
+  testWidgets('foreign PDF shows message', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: YandexTestScreen(profile: ProfileStore(null), pickReport: () async => 'Счёт'),
+      ),
+    );
+    await tester.tap(find.text('Загрузить PDF-отчёт'));
+    await tester.pumpAndSettle();
+    expect(find.text('Это не отчёт теста речи Яндекса'), findsOneWidget);
   });
 }

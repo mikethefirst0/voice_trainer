@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../content/models.dart';
+import '../content/pdf_text.dart';
+import '../content/yandex_report.dart';
 import '../session/profile_store.dart';
 
 final yandexTestUrl = Uri.parse('https://logotech.social-project.ru');
@@ -60,6 +62,7 @@ class YandexTestScreen extends StatefulWidget {
     required this.profile,
     this.clock = DateTime.now,
     this.openUrl,
+    this.pickReport = pickPdfText,
   });
 
   final ProfileStore profile;
@@ -67,6 +70,9 @@ class YandexTestScreen extends StatefulWidget {
 
   /// Injected in tests.
   final Future<bool> Function(Uri)? openUrl;
+
+  /// Returns extracted PDF text or null if cancelled. Injected in tests.
+  final Future<String?> Function() pickReport;
 
   @override
   State<YandexTestScreen> createState() => _YandexTestScreenState();
@@ -76,6 +82,69 @@ class _YandexTestScreenState extends State<YandexTestScreen> {
   late final Set<SoundGroup> _difficult = {
     ...?widget.profile.yandex?.difficult,
   };
+
+  YandexReport? _report;
+  bool _loading = false;
+
+  Future<void> _import() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    String? error;
+    try {
+      final text = await widget.pickReport();
+      if (text == null) return;
+      final r = parseYandexReport(text);
+      setState(() {
+        _report = r;
+        _difficult
+          ..clear()
+          ..addAll(r.difficult);
+      });
+    } on ReportParseException catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'Не удалось прочитать PDF';
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+    if (error != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
+
+  Widget _reportCard(YandexReport r) {
+    final d = r.date;
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                'Отчёт загружен',
+                if (d != null)
+                  'от ${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}',
+                if (r.percent != null) '· разборчивость ${r.percent}%',
+              ].join(' '),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            for (final g in r.groups)
+              Text(
+                '${g.name}: ${g.count}${g.mapped == null ? ' (в «Мои звуки» не входит)' : ''}',
+              ),
+            const SizedBox(height: 8),
+            const Text(
+              'Отметки ниже заполнены по отчёту. Проверьте и сохраните.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _open() async {
     final open =
@@ -143,6 +212,20 @@ class _YandexTestScreenState extends State<YandexTestScreen> {
               label: const Text('Открыть тест'),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: OutlinedButton.icon(
+              onPressed: _loading ? null : _import,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              label: const Text('Загрузить PDF-отчёт'),
+            ),
+          ),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: LinearProgressIndicator(),
+            ),
+          if (_report != null) _reportCard(_report!),
           if (last != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
