@@ -176,3 +176,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - Тесты: lib/ui/tests_screen.dart + lib/session/test_store.dart (tests.json, in backup and delete-all): MPT stopwatch, count on exhale, pa-ta-ka 10 s, reading rate wpm, 5-item self-rating (own, not VHI). No numeric norms (no sources) - compare with self.
 - Release arm64 installed on EQUS8HAMWCINX8CM, 147 tests green.
 - Next: test results chart in Прогресс tab; more exercises toward ~100; more articles.
+- 2026-12-28: catalog 100 exercises; new categories warmup/posture/intonation/business (by id prefix warm./posture./inton./biz.); chips row scrolls horizontally. 203 tests green. Installed on phone.
