@@ -155,4 +155,4 @@ All Must items from product brief implemented. Not done: PDF import (needs real 
 
 ## Next step
 
-Candidates: persist selected course; 'Выступление' course (needs video - bigger); English UI. Pending on hardware: install release APK on phone 2602BPC18G.
+Done: selected course persisted (profile.trackId). Candidates: 'Выступление' course (needs video - bigger); English UI. Pending on hardware: install release APK on phone 2602BPC18G.

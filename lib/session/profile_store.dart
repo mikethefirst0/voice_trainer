@@ -20,6 +20,10 @@ class ProfileStore {
   YandexResult? _yandex;
   int? _reminderMinutes;
   bool _onboardingDone = false;
+  String? _trackId;
+
+  /// Last selected course on the home screen.
+  String? get trackId => _trackId;
 
   bool get onboardingDone => _onboardingDone;
 
@@ -54,6 +58,7 @@ class ProfileStore {
       _mine = _groups(j['mySounds']);
       _reminderMinutes = j['reminderMinutes'] as int?;
       _onboardingDone = j['onboardingDone'] as bool? ?? false;
+      _trackId = j['trackId'] as String?;
       final y = j['yandex'] as Map<String, dynamic>?;
       if (y != null) {
         _yandex = YandexResult(
@@ -68,6 +73,7 @@ class ProfileStore {
       _yandex = null;
       _reminderMinutes = null;
       _onboardingDone = false;
+      _trackId = null;
       await file.rename('${file.path}.corrupt');
     }
   }
@@ -82,6 +88,11 @@ class ProfileStore {
   Future<void> saveYandex(YandexResult r, {required bool addToMine}) async {
     _yandex = r;
     if (addToMine) _mine = {..._mine, ...r.difficult};
+    await _save();
+  }
+
+  Future<void> setTrack(String id) async {
+    _trackId = id;
     await _save();
   }
 
@@ -113,6 +124,7 @@ class ProfileStore {
       jsonEncode({
         'schemaVersion': 1,
         'onboardingDone': _onboardingDone,
+        if (_trackId != null) 'trackId': _trackId,
         'mySounds': [for (final g in _mine) g.name],
         if (_reminderMinutes != null) 'reminderMinutes': _reminderMinutes,
         if (y != null)

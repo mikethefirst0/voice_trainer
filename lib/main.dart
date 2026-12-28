@@ -126,7 +126,15 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
-  int _track = 0;
+  late int _track = _initialTrack();
+
+  int _initialTrack() {
+    final i = widget.deps.course.tracks.indexWhere(
+      (t) => t.id == widget.deps.profile.trackId,
+    );
+    return i < 0 ? 0 : i;
+  }
+
   DateTime? _hoarseWarnedAt;
 
   Future<void> _start(Lesson lesson, Variant v) async {
@@ -337,7 +345,10 @@ class _HomeShellState extends State<HomeShell> {
                 ButtonSegment(value: i, label: Text(tracks[i].title)),
             ],
             selected: {_track},
-            onSelectionChanged: (s) => setState(() => _track = s.first),
+            onSelectionChanged: (s) {
+              setState(() => _track = s.first);
+              deps.profile.setTrack(tracks[s.first].id);
+            },
           ),
           if (_track > 0 &&
               deps.history.nextIndexIn(tracks.first.lessonIds) == 0)

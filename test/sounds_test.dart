@@ -209,4 +209,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(p.yandex!.date, DateTime(2026, 12, 16));
   });
+
+  test('selected course persists', () async {
+    final dir = await Directory.systemTemp.createTemp('zv');
+    await ProfileStore(dir).setTrack('improv');
+    final b = ProfileStore(dir);
+    await b.load();
+    expect(b.trackId, 'improv');
+    await dir.delete(recursive: true);
+  });
 }
