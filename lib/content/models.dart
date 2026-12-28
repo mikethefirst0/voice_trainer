@@ -4,12 +4,16 @@ enum Block { breath, voice, diction, speech, articulation, relax }
 
 /// Catalog sections, in display order.
 enum Category {
+  warmup('Разминка перед речью'),
   relax('Расслабление'),
+  posture('Осанка и тело'),
   breath('Дыхание'),
   voice('Голос'),
   articulation('Артикуляция'),
   diction('Дикция'),
   speech('Речь'),
+  intonation('Интонация'),
+  business('Деловая речь'),
   improv('Импровизация'),
   performance('Выступление');
 
@@ -127,6 +131,10 @@ class Exercise {
       return Category.improv;
     }
     if (id.startsWith('perf.')) return Category.performance;
+    if (id.startsWith('posture.')) return Category.posture;
+    if (id.startsWith('inton.')) return Category.intonation;
+    if (id.startsWith('warm.')) return Category.warmup;
+    if (id.startsWith('biz.')) return Category.business;
     return switch (block) {
       Block.breath => Category.breath,
       Block.voice => Category.voice,

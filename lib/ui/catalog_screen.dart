@@ -69,23 +69,25 @@ class _CatalogViewState extends State<CatalogView> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ChoiceChip(
-                label: Text('Все · ${all.length}'),
-                selected: _cat == null,
-                onSelected: (_) => setState(() => _cat = null),
-              ),
-              for (final c in Category.values)
-                if (all.any((e) => e.category == c))
-                  ChoiceChip(
-                    label: Text(c.label),
-                    selected: _cat == c,
-                    onSelected: (_) => setState(() => _cat = c),
-                  ),
-            ],
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: 8,
+              children: [
+                ChoiceChip(
+                  label: Text('Все · ${all.length}'),
+                  selected: _cat == null,
+                  onSelected: (_) => setState(() => _cat = null),
+                ),
+                for (final c in Category.values)
+                  if (all.any((e) => e.category == c))
+                    ChoiceChip(
+                      label: Text(c.label),
+                      selected: _cat == c,
+                      onSelected: (_) => setState(() => _cat = c),
+                    ),
+              ],
+            ),
           ),
         ),
         if (items.isEmpty)

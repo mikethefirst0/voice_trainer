@@ -26,9 +26,9 @@ Future<void> _openCatalog(WidgetTester tester) async {
 }
 
 void main() {
-  test('catalog has 50+ exercises across all 8 sections', () {
+  test('catalog has 100+ exercises across all sections', () {
     final c = _course();
-    expect(c.exercises.length, greaterThanOrEqualTo(50));
+    expect(c.exercises.length, greaterThanOrEqualTo(100));
     expect(
       c.exercises.values.map((e) => e.category).toSet(),
       Category.values.toSet(),
