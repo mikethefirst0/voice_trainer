@@ -21,6 +21,7 @@ Future<SessionRecord?> runSession(
   Lesson lesson,
   Variant requested, {
   DateTime Function() clock = DateTime.now,
+  Widget Function(Exercise)? extraFor,
 }) async {
   final nav = Navigator.of(context);
   final check = await nav.push<HealthCheckResult>(
@@ -44,7 +45,12 @@ Future<SessionRecord?> runSession(
   for (var i = 0; i < plan.length; i++) {
     final outcome = await nav.push<ExerciseOutcome>(
       MaterialPageRoute(
-        builder: (_) => ExerciseScreen(exercise: plan[i], index: i, count: plan.length),
+        builder: (_) => ExerciseScreen(
+          exercise: plan[i],
+          index: i,
+          count: plan.length,
+          extra: extraFor?.call(plan[i]),
+        ),
       ),
     );
     if (outcome == null) return record(variant, SessionStatus.abandoned);

@@ -7,22 +7,30 @@ import 'content/course_repository.dart';
 import 'content/models.dart';
 import 'session/history_store.dart';
 import 'ui/history_screen.dart';
+import 'ui/record_panel.dart';
+import 'ui/recordings_screen.dart';
+import 'voice/voice_io.dart';
 import 'ui/session_flow.dart';
 
 void main() => runApp(const ZvuchiApp());
 
 class AppDeps {
-  const AppDeps(this.course, this.history);
+  const AppDeps(this.course, this.history, {this.voice, this.recordings});
 
   final Course course;
   final HistoryStore history;
+
+  /// Null disables recording (tests without a device).
+  final VoiceIO? voice;
+  final RecordingStore? recordings;
 
   static Future<AppDeps> load() async {
     final course = await loadCourse();
     final dir = await getApplicationSupportDirectory();
     final history = HistoryStore(Directory(dir.path));
     await history.load();
-    return AppDeps(course, history);
+    final recordings = RecordingStore(Directory('${dir.path}${Platform.pathSeparator}recordings'));
+    return AppDeps(course, history, voice: DeviceVoiceIO(), recordings: recordings);
   }
 }
 
@@ -85,7 +93,21 @@ class _HomeShellState extends State<HomeShell> {
   DateTime? _hoarseWarnedAt;
 
   Future<void> _start(Lesson lesson, Variant v) async {
-    final r = await runSession(context, widget.deps.course, lesson, v, clock: widget.clock);
+    final d = widget.deps;
+    final voice = d.voice;
+    final recs = d.recordings;
+    final r = await runSession(
+      context,
+      d.course,
+      lesson,
+      v,
+      clock: widget.clock,
+      extraFor: voice == null || recs == null
+          ? null
+          : (e) => e.block == Block.speech
+              ? RecordPanel(voice: voice, pathFor: recs.newPath, clock: widget.clock)
+              : const SizedBox.shrink(),
+    );
     if (r == null) return;
     await widget.deps.history.add(r);
     if (!mounted) return;
@@ -108,6 +130,24 @@ class _HomeShellState extends State<HomeShell> {
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Понятно'))],
       ),
     );
+  }
+
+  Widget _progress(AppDeps deps) {
+    final voice = deps.voice;
+    final recs = deps.recordings;
+    return Column(children: [
+      if (voice != null && recs != null)
+        ListTile(
+          leading: const Icon(Icons.mic),
+          title: const Text('Мои записи'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => RecordingsScreen(store: recs, voice: voice)),
+          ),
+        ),
+      Expanded(child: HistoryView(store: deps.history)),
+    ]);
   }
 
   @override
@@ -138,7 +178,7 @@ class _HomeShellState extends State<HomeShell> {
     );
     return Scaffold(
       appBar: AppBar(title: Text(_tab == 0 ? 'Сегодня' : 'Прогресс')),
-      body: _tab == 0 ? today : HistoryView(store: deps.history),
+      body: _tab == 0 ? today : _progress(deps),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),

@@ -54,6 +54,15 @@
 - Home: next lesson from history, 'this week N of 4', bottom nav Today/Progress; `lib/ui/history_screen.dart`.
 - Tests 13/13. Analyze: only material.dart deprecation infos.
 
+## Stage 5 (autopilot)
+
+- Recording: `lib/voice/voice_io.dart` (VoiceIO interface, DeviceVoiceIO on record 7.2.0 + just_audio 0.10.6, AAC mono 44.1 kHz; RecordingStore in support dir/recordings).
+- `lib/ui/record_panel.dart`: explanation dialog before system permission prompt, denied fallback, level bar, 120 s auto-stop, listen/redo. Shown only in speech block via `extraFor` in runSession.
+- `lib/ui/recordings_screen.dart`: list newest first, play, delete with confirm. Entry in Progress tab.
+- Manifest: RECORD_AUDIO. Debug arm64 APK builds (85 s).
+- Fixed: awaiting broadcast subscription cancel hung stop; now unawaited.
+- Tests 17/17. Not verified on a real device yet (user away).
+
 ## Next step
 
-Stage 5: voice recording in speech block (record + just_audio, RECORD_AUDIO permission, 120 s limit), recordings list.
+Stage 6: 'Мои звуки' (FR-5) + Yandex test manual entry (FR-6), then content for lessons 2-14, then reminders, backup/delete-all.

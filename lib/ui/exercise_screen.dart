@@ -14,12 +14,16 @@ class ExerciseScreen extends StatefulWidget {
     required this.index,
     required this.count,
     this.clock,
+    this.extra,
   });
 
   final Exercise exercise;
   final int index;
   final int count;
   final DateTime Function()? clock;
+
+  /// Optional block-specific widget, e.g. the record panel in the speech block.
+  final Widget? extra;
 
   @override
   State<ExerciseScreen> createState() => _ExerciseScreenState();
@@ -87,6 +91,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
               icon: Icon(_timer.isRunning ? Icons.pause : Icons.play_arrow),
               label: Text(_timer.isRunning ? 'Пауза' : 'Старт'),
             ),
+          if (widget.extra != null) ...[const SizedBox(height: 8), widget.extra!],
           const SizedBox(height: 8),
           FilledButton(
             onPressed: () => Navigator.pop(context, ExerciseOutcome.done),
