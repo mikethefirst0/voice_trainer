@@ -146,8 +146,7 @@ class _CatalogViewState extends State<CatalogView> {
                           ? 'Убрать из избранного'
                           : 'В избранное',
                       isSelected: fav.contains(e.id),
-                      icon: const Icon(Icons.star_border),
-                      selectedIcon: const Icon(Icons.star),
+                      icon: BouncyStar(selected: fav.contains(e.id)),
                       onPressed: () async {
                         Haptics.selection();
                         await fav.toggle(e.id);

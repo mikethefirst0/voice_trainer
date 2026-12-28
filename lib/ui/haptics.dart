@@ -95,3 +95,78 @@ class _PressScaleState extends State<PressScale> {
     );
   }
 }
+
+/// Star icon that pops with a soft bounce when [selected] flips.
+class BouncyStar extends StatefulWidget {
+  const BouncyStar({super.key, required this.selected});
+
+  final bool selected;
+
+  @override
+  State<BouncyStar> createState() => _BouncyStarState();
+}
+
+class _BouncyStarState extends State<BouncyStar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+    value: 1,
+  );
+  late final Animation<double> _scale = TweenSequence<double>([
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 1.0,
+        end: 0.7,
+      ).chain(CurveTween(curve: Curves.easeIn)),
+      weight: 20,
+    ),
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 0.7,
+        end: 1.3,
+      ).chain(CurveTween(curve: Curves.easeOut)),
+      weight: 35,
+    ),
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 1.3,
+        end: 1.0,
+      ).chain(CurveTween(curve: Curves.elasticOut)),
+      weight: 45,
+    ),
+  ]).animate(_c);
+
+  @override
+  void didUpdateWidget(BouncyStar old) {
+    super.didUpdateWidget(old);
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (old.selected != widget.selected && !reduce) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final on = widget.selected;
+    return ScaleTransition(
+      scale: _scale,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 180),
+        transitionBuilder: (child, a) => RotationTransition(
+          turns: Tween(begin: -0.1, end: 0.0).animate(a),
+          child: FadeTransition(opacity: a, child: child),
+        ),
+        child: Icon(
+          on ? Icons.star : Icons.star_border,
+          key: ValueKey(on),
+          color: on ? const Color(0xFFFFB300) : null,
+        ),
+      ),
+    );
+  }
+}

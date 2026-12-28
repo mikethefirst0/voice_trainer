@@ -201,3 +201,5 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - PressScale (Listener+AnimatedScale) in lib/ui/haptics.dart; catalog items now Cards; knowledge cards springy; Haptics.tap on open.
 - Policy: fully automatic pipeline (push, release, install) without user confirmation for this project.
 - Released v1.1.0 (1.1.0+2), installed on phone and tablet. Next: animated favourite star, light-mode check.
+
+- 1.1.1: BouncyStar (haptics.dart) animated favourite star in catalog; released and installed.
