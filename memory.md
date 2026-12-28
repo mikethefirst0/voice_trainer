@@ -180,3 +180,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - 2026-12-28: Progress tab shows TestsProgressCard (last value + sparkline per passed test, hidden when none). 204 tests green. Next: more articles; catalog content.
 - 2026-12-28: articles 18 (+onset, softvoice, speechbreath; sources ASHA, Van Stan 2015 taxonomy, RTSS-Voice 2021). 204 tests green.
 - 2026-12-28: Favorites: lib/session/favorites_store.dart (favorites.json, in backup + delete-all), star button + 'Избранное' filter chip in Каталог. 206 tests green. Next ideas: favorites block on Сегодня; more catalog content.
+- 2026-12-28: Today tab: 'Избранное' block (after 'Все занятия'), hidden when empty, tap -> runSingle. 207 tests green.

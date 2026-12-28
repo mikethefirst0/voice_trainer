@@ -265,6 +265,10 @@ class _HomeShellState extends State<HomeShell> {
     final done = deps.history.doneLessons;
     final doneHere = track.lessonIds.where(done.contains).length;
     final week = deps.history.sessionsThisWeek(widget.clock());
+    final favs = [
+      for (final id in deps.favorites.ids.toList()..sort())
+        ?deps.course.exercises[id],
+    ]..sort((a, b) => a.title.compareTo(b.title));
     final today = ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -331,6 +335,21 @@ class _HomeShellState extends State<HomeShell> {
           child: const Text('Все занятия'),
         ),
         const SizedBox(height: 24),
+        if (favs.isNotEmpty) ...[
+          Text('Избранное', style: Theme.of(context).textTheme.titleMedium),
+          for (final e in favs)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.star),
+              title: Text(e.title),
+              trailing: const Icon(Icons.play_arrow),
+              onTap: () async {
+                await runSingle(context, deps, e, widget.clock);
+                if (mounted) setState(() {});
+              },
+            ),
+          const SizedBox(height: 16),
+        ],
         if (deps.profile.retestDue(widget.clock()))
           Card(
             child: ListTile(

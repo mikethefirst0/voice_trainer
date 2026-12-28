@@ -151,7 +151,9 @@ void main() {
     'tests tab',
     (t) => _pump(
       t,
-      Scaffold(body: TestsView(store: TestStore(null), clock: DateTime.now)),
+      Scaffold(
+        body: TestsView(store: TestStore(null), clock: DateTime.now),
+      ),
     ),
   );
   testWidgets('extras', (t) => _pump(t, ExtrasScreen(course: course)));

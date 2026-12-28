@@ -7,6 +7,7 @@ import 'package:voice_trainer/content/models.dart';
 import 'package:voice_trainer/main.dart';
 import 'package:voice_trainer/session/favorites_store.dart';
 import 'package:voice_trainer/session/history_store.dart';
+import 'package:voice_trainer/session/profile_store.dart';
 import 'package:voice_trainer/ui/catalog_screen.dart';
 
 Course _course() => Course.fromJson(
@@ -57,5 +58,29 @@ void main() {
     await t.tap(find.byTooltip('Убрать из избранного'));
     await t.pump();
     expect(find.text('Отмечайте упражнения звёздочкой'), findsOneWidget);
+  });
+  testWidgets('Today shows favourites block only when not empty', (t) async {
+    final course = _course();
+    final fav = FavoritesStore(null);
+    final p = ProfileStore(null);
+    await p.setOnboardingDone();
+    await t.pumpWidget(
+      ZvuchiApp(
+        deps: AppDeps(course, HistoryStore(null), profile: p, favorites: fav),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Избранное'), findsNothing);
+    final e = course.exercises.values.first;
+    await fav.toggle(e.id);
+    await t.pumpWidget(
+      ZvuchiApp(
+        key: UniqueKey(),
+        deps: AppDeps(course, HistoryStore(null), profile: p, favorites: fav),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Избранное'), 200);
+    expect(find.text(e.title), findsWidgets);
   });
 }
