@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'haptics.dart';
+
 import '../content/models.dart';
 import '../session/history_store.dart';
 import 'exercise_screen.dart';
@@ -159,14 +161,20 @@ class DoneScreen extends StatelessWidget {
   Widget build(BuildContext context) => const _Message(
     title: 'Занятие пройдено',
     text: 'Хорошая работа. До завтра.',
+    celebrate: true,
   );
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.title, required this.text});
+  const _Message({
+    required this.title,
+    required this.text,
+    this.celebrate = false,
+  });
 
   final String title;
   final String text;
+  final bool celebrate;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -174,6 +182,7 @@ class _Message extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (celebrate) const _Celebrate(),
         Text(text, style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: 24),
         FilledButton(
@@ -183,4 +192,52 @@ class _Message extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Springy check mark with a strong haptic: the "lesson done" moment.
+class _Celebrate extends StatefulWidget {
+  const _Celebrate();
+
+  @override
+  State<_Celebrate> createState() => _CelebrateState();
+}
+
+class _CelebrateState extends State<_Celebrate> {
+  @override
+  void initState() {
+    super.initState();
+    Haptics.success();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Center(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.3, end: 1),
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.elasticOut,
+          builder: (_, v, child) => Transform.scale(scale: v, child: child),
+          child: Container(
+            width: 112,
+            height: 112,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [s.primary, Color.lerp(s.primary, s.tertiary, 0.55)!],
+              ),
+            ),
+            child: Icon(
+              Icons.check_rounded,
+              size: 64,
+              color: s.onPrimary,
+              semanticLabel: 'Готово',
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

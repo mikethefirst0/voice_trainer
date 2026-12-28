@@ -140,7 +140,7 @@ void main() {
     await tester.pumpWidget(ZvuchiApp(deps: AppDeps(c, store)));
     await tester.pumpAndSettle();
     expect(find.textContaining('не медицинское изделие'), findsOneWidget);
-    await tester.ensureVisible(find.text('Начать'));
+    await tester.scrollUntilVisible(find.text('Начать'), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Начать'));
     await tester.pumpAndSettle();
@@ -166,7 +166,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('не медицинское изделие'), findsOneWidget);
-    await tester.ensureVisible(find.text('Начать'));
+    await tester.scrollUntilVisible(find.text('Начать'), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Начать'));
     await tester.pumpAndSettle();
@@ -341,7 +341,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Пройдено 2 из 14'), findsOneWidget);
     expect(find.text('Занятие 3. Звук в маске'), findsOneWidget);
-    await tester.ensureVisible(find.text('Все занятия'));
+    await tester.scrollUntilVisible(find.text('Все занятия'), 200);
     await tester.tap(find.text('Все занятия'));
     await tester.pumpAndSettle();
     expect(find.text('Пройдено, можно повторить'), findsNWidgets(2));

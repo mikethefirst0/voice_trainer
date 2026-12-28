@@ -6,6 +6,9 @@ import 'session/history_store.dart';
 import 'ui/catalog_screen.dart';
 import 'ui/knowledge_screen.dart';
 import 'ui/tests_screen.dart';
+import 'ui/theme.dart';
+import 'ui/haptics.dart';
+import 'ui/today_hero.dart';
 import 'ui/data_screen.dart';
 import 'ui/exercise_extras.dart';
 import 'ui/extras_screen.dart';
@@ -32,7 +35,9 @@ class ZvuchiApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Звучи',
-    theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+    theme: buildTheme(Brightness.light),
+    darkTheme: buildTheme(Brightness.dark),
+    themeMode: ThemeMode.system,
     home: _Loader(deps: deps, clock: clock),
   );
 }
@@ -283,6 +288,7 @@ class _HomeShellState extends State<HomeShell> {
                   label: Text(tracks[i].title),
                   selected: _track == i,
                   onSelected: (_) {
+                    Haptics.selection();
                     setState(() => _track = i);
                     deps.profile.setTrack(tracks[i].id);
                   },
@@ -300,46 +306,18 @@ class _HomeShellState extends State<HomeShell> {
             ),
           const SizedBox(height: 16),
         ],
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  streakHint(
-                    deps.history.streak(widget.clock()),
-                    deps.history.practicedOn(widget.clock()),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                FilledButton.tonalIcon(
-                  icon: const Icon(Icons.bolt),
-                  onPressed: () => _start(lesson, Variant.short),
-                  label: const Text('Быстрый старт серии, 3 минуты'),
-                ),
-              ],
-            ),
+        TodayHero(
+          lessonTitle: lesson.title,
+          done: doneHere,
+          total: lessons.length,
+          streak: deps.history.streak(widget.clock()),
+          hint: streakHint(
+            deps.history.streak(widget.clock()),
+            deps.history.practicedOn(widget.clock()),
           ),
-        ),
-        const SizedBox(height: 16),
-        Text(lesson.title, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: () => _start(lesson, Variant.full),
-          child: const Text('Начать, 10 минут'),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton(
-          onPressed: () => _start(lesson, Variant.short),
-          child: const Text('Коротко, 3 минуты'),
-        ),
-        const SizedBox(height: 16),
-        Text('Пройдено $doneHere из ${lessons.length}'),
-        const SizedBox(height: 4),
-        LinearProgressIndicator(
-          value: doneHere / lessons.length,
-          semanticsLabel: 'Прогресс курса',
+          onFull: () => _start(lesson, Variant.full),
+          onShort: () => _start(lesson, Variant.short),
+          onQuick: () => _start(lesson, Variant.short),
         ),
         TextButton(
           onPressed: () async {
@@ -415,16 +393,36 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
-      body: switch (_tab) {
-        0 => today,
-        1 => TestsView(store: deps.tests, clock: widget.clock),
-        2 => CatalogView(deps: deps, clock: widget.clock),
-        3 => KnowledgeView(deps: deps, clock: widget.clock),
-        _ => _progress(deps),
-      },
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 260),
+        switchInCurve: Curves.easeOutCubic,
+        transitionBuilder: (child, a) => FadeTransition(
+          opacity: a,
+          child: SlideTransition(
+            position: Tween(
+              begin: const Offset(0, 0.02),
+              end: Offset.zero,
+            ).animate(a),
+            child: child,
+          ),
+        ),
+        child: KeyedSubtree(
+          key: ValueKey(_tab),
+          child: switch (_tab) {
+            0 => today,
+            1 => TestsView(store: deps.tests, clock: widget.clock),
+            2 => CatalogView(deps: deps, clock: widget.clock),
+            3 => KnowledgeView(deps: deps, clock: widget.clock),
+            _ => _progress(deps),
+          },
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: (i) {
+          if (i != _tab) Haptics.selection();
+          setState(() => _tab = i);
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.today), label: 'Сегодня'),
           NavigationDestination(

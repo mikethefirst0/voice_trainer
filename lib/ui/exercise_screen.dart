@@ -47,7 +47,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
         // Time is up: buzz so the user need not watch the screen.
         _signalled = true;
         _timer.pause();
-        HapticFeedback.vibrate();
+        HapticFeedback.heavyImpact();
       }
       setState(() {});
     });

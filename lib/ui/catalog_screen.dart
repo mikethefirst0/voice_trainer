@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'haptics.dart';
+
 import '../app_deps.dart';
 import '../content/models.dart';
 import 'exercise_extras.dart';
@@ -84,19 +86,28 @@ class _CatalogViewState extends State<CatalogView> {
                   avatar: const Icon(Icons.star, size: 18),
                   label: Text('Избранное · ${fav.ids.length}'),
                   selected: _favOnly,
-                  onSelected: (v) => setState(() => _favOnly = v),
+                  onSelected: (v) {
+                    Haptics.selection();
+                    setState(() => _favOnly = v);
+                  },
                 ),
                 ChoiceChip(
                   label: Text('Все · ${all.length}'),
                   selected: _cat == null,
-                  onSelected: (_) => setState(() => _cat = null),
+                  onSelected: (_) {
+                    Haptics.selection();
+                    setState(() => _cat = null);
+                  },
                 ),
                 for (final c in Category.values)
                   if (all.any((e) => e.category == c))
                     ChoiceChip(
                       label: Text(c.label),
                       selected: _cat == c,
-                      onSelected: (_) => setState(() => _cat = c),
+                      onSelected: (_) {
+                        Haptics.selection();
+                        setState(() => _cat = c);
+                      },
                     ),
               ],
             ),
@@ -135,6 +146,7 @@ class _CatalogViewState extends State<CatalogView> {
                   icon: const Icon(Icons.star_border),
                   selectedIcon: const Icon(Icons.star),
                   onPressed: () async {
+                    Haptics.selection();
                     await fav.toggle(e.id);
                     if (mounted) setState(() {});
                   },
