@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_deps.dart';
 import '../content/models.dart';
 import 'extras_screen.dart';
+import 'knowledge_screen.dart';
 import 'record_panel.dart';
 import 'sounds_screens.dart';
 
@@ -41,9 +42,9 @@ Widget exerciseExtra(AppDeps d, Exercise e, DateTime Function() clock) {
           clock: clock,
         )
       : null;
-  if (prompt == null && panel == null) return const SizedBox.shrink();
+  final read = RelatedArticles(exerciseId: e.id, deps: d, clock: clock);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [?prompt, ?panel],
+    children: [?prompt, ?panel, read],
   );
 }

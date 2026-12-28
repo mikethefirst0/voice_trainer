@@ -184,3 +184,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - 2026-12-28: public repo https://github.com/mikethefirst0/voice_trainer created by user request; local branch renamed master -> main, pushed up to ded0453. Further pushes still need confirmation.
 - 2026-12-28: Progress tab StreakCard (days in a row, 7-day active days, total sessions, 14-day strip); HistoryStore.streak/activeDays/doneCount. 210 tests green.
 - 2026-12-28: adaptive icon (res/mipmap-anydpi-v26 + drawable/ic_launcher_bg/fg vectors, monochrome = fg). Legacy PNG mipmaps (<API 26) still Flutter default. Installed release on 2602BPC18G.
+- 2026-12-28: exercise screen shows 'Почитать: <article>' links (RelatedArticles in knowledge_screen.dart, via exerciseExtra; articles loaded once). Test checks all article exercise ids exist. 212 tests green.

@@ -196,3 +196,58 @@ class ArticleScreen extends StatelessWidget {
     );
   }
 }
+
+/// Articles that mention [exerciseId] in their «exercises» list.
+List<Article> articlesFor(List<Article> all, String exerciseId) => [
+  for (final a in all)
+    if (a.exercises.contains(exerciseId)) a,
+];
+
+Future<List<Article>>? _cachedArticles;
+
+/// «Почитать» links under an exercise; empty when no article mentions it.
+class RelatedArticles extends StatelessWidget {
+  const RelatedArticles({
+    super.key,
+    required this.exerciseId,
+    required this.deps,
+    required this.clock,
+    this.articles,
+  });
+
+  final String exerciseId;
+  final AppDeps deps;
+  final DateTime Function() clock;
+
+  /// Injected in tests; defaults to the bundled articles (loaded once).
+  final Future<List<Article>>? articles;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Article>>(
+      future: articles ?? (_cachedArticles ??= loadArticles()),
+      builder: (context, snap) {
+        final list = articlesFor(snap.data ?? const [], exerciseId);
+        if (list.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final a in list)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.menu_book_outlined),
+                title: Text('Почитать: ${a.title}'),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        ArticleScreen(article: a, deps: deps, clock: clock),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
