@@ -178,3 +178,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - Next: test results chart in Прогресс tab; more exercises toward ~100; more articles.
 - 2026-12-28: catalog 100 exercises; new categories warmup/posture/intonation/business (by id prefix warm./posture./inton./biz.); chips row scrolls horizontally. 203 tests green. Installed on phone.
 - 2026-12-28: Progress tab shows TestsProgressCard (last value + sparkline per passed test, hidden when none). 204 tests green. Next: more articles; catalog content.
+- 2026-12-28: articles 18 (+onset, softvoice, speechbreath; sources ASHA, Van Stan 2015 taxonomy, RTSS-Voice 2021). 204 tests green.
