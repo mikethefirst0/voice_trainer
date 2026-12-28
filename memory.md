@@ -47,6 +47,13 @@
 - `flutter test`: 8/8 pass. `flutter analyze`: only 4 infos (material.dart deprecated in favor of material_ui package since 3.47; migration deferred).
 - Not yet: persistence (drift), history, recording, my sounds, reminders, backup.
 
+## Stage 4 (autopilot)
+
+- Persistence: `lib/session/history_store.dart`, JSON file in app support dir, atomic tmp+rename, corrupt file renamed to .corrupt. Decision: JSON instead of drift (no codegen, tiny data). dir=null means in-memory (tests).
+- Records health check flags even on rest days (needed for FR-2.2 hoarseness warning, max once per 7 days per app run).
+- Home: next lesson from history, 'this week N of 4', bottom nav Today/Progress; `lib/ui/history_screen.dart`.
+- Tests 13/13. Analyze: only material.dart deprecation infos.
+
 ## Next step
 
-Stage 4: add drift DB (Session, HealthCheck), save session results, history screen; then recording (record + just_audio) in speech block.
+Stage 5: voice recording in speech block (record + just_audio, RECORD_AUDIO permission, 120 s limit), recordings list.

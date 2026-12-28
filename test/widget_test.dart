@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:voice_trainer/content/models.dart';
 import 'package:voice_trainer/main.dart';
 import 'package:voice_trainer/session/exercise_timer.dart';
+import 'package:voice_trainer/session/history_store.dart';
 import 'package:voice_trainer/ui/exercise_screen.dart';
 
 Course _course() => Course.fromJson(
@@ -71,7 +72,8 @@ void main() {
 
   testWidgets('pain stop is visible and ends session', (tester) async {
     final c = _course();
-    await tester.pumpWidget(ZvuchiApp(course: c));
+    final store = HistoryStore(null);
+    await tester.pumpWidget(ZvuchiApp(deps: AppDeps(c, store)));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Начать, 10 минут'));
     await tester.pumpAndSettle();
@@ -83,11 +85,14 @@ void main() {
     expect(find.text('Занятие остановлено'), findsOneWidget);
     await tester.tap(find.text('Готово'));
     await tester.pumpAndSettle();
-    expect(find.text('Сегодня'), findsOneWidget);
+    expect(store.records.single.status, SessionStatus.stoppedPain);
+    await tester.tap(find.text('Прогресс'));
+    await tester.pumpAndSettle();
+    expect(find.text('Занятие 1 · Остановлено'), findsOneWidget);
   });
 
   testWidgets('hoarse voice offers silent session', (tester) async {
-    await tester.pumpWidget(ZvuchiApp(course: _course()));
+    await tester.pumpWidget(ZvuchiApp(deps: AppDeps(_course(), HistoryStore(null))));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Коротко, 3 минуты'));
     await tester.pumpAndSettle();
@@ -97,5 +102,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Рука на животе'), findsOneWidget);
     expect(find.byType(Scaffold), findsWidgets);
+  });
+
+  group('HistoryStore', () {
+    SessionRecord rec(DateTime d, {SessionStatus s = SessionStatus.done, bool hoarse = false, int lesson = 1}) =>
+        SessionRecord(date: d, lessonId: lesson, variant: Variant.full, status: s, soreThroat: false, hoarse: hoarse);
+
+    test('persists to disk atomically and reloads', () async {
+      final dir = await Directory.systemTemp.createTemp('zvuchi');
+      final a = HistoryStore(dir);
+      await a.add(rec(DateTime(2026, 12, 28)));
+      await a.add(rec(DateTime(2026, 12, 29), lesson: 2));
+      final b = HistoryStore(dir);
+      await b.load();
+      expect(b.records.map((r) => r.lessonId), [1, 2]);
+      expect(File('${dir.path}/history.json.tmp').existsSync(), isFalse);
+      await b.clear();
+      expect(File('${dir.path}/history.json').existsSync(), isFalse);
+      await dir.delete(recursive: true);
+    });
+
+    test('corrupt file is set aside, store starts empty', () async {
+      final dir = await Directory.systemTemp.createTemp('zvuchi');
+      File('${dir.path}/history.json').writeAsStringSync('{oops');
+      final s = HistoryStore(dir);
+      await s.load();
+      expect(s.records, isEmpty);
+      expect(File('${dir.path}/history.json.corrupt').existsSync(), isTrue);
+      await dir.delete(recursive: true);
+    });
+
+    test('next lesson advances only on done and clamps', () async {
+      final s = HistoryStore(null);
+      expect(s.nextLessonIndex(3), 0);
+      await s.add(rec(DateTime(2026), s: SessionStatus.stoppedPain));
+      expect(s.nextLessonIndex(3), 0);
+      await s.add(rec(DateTime(2026)));
+      expect(s.nextLessonIndex(3), 1);
+      await s.add(rec(DateTime(2026), lesson: 3));
+      expect(s.nextLessonIndex(3), 2);
+    });
+
+    test('week count uses distinct days since Monday', () async {
+      final s = HistoryStore(null);
+      await s.add(rec(DateTime(2026, 12, 27))); // Sunday, previous week
+      await s.add(rec(DateTime(2026, 12, 28, 9)));
+      await s.add(rec(DateTime(2026, 12, 28, 20)));
+      await s.add(rec(DateTime(2026, 12, 29), s: SessionStatus.abandoned));
+      expect(s.sessionsThisWeek(DateTime(2026, 12, 30)), 1);
+    });
+
+    test('persistent hoarseness needs 21 of 28 days', () async {
+      final s = HistoryStore(null);
+      final now = DateTime(2026, 12, 28, 12);
+      for (var i = 0; i < 20; i++) {
+        await s.add(rec(now.subtract(Duration(days: i)), hoarse: true));
+      }
+      expect(s.persistentHoarseness(now), isFalse);
+      await s.add(rec(now.subtract(const Duration(days: 20)), hoarse: true));
+      expect(s.persistentHoarseness(now), isTrue);
+    });
   });
 }

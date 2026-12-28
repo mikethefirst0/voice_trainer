@@ -1,0 +1,123 @@
+import 'dart:convert';
+import 'dart:io';
+
+import '../content/models.dart';
+
+enum SessionStatus { done, stoppedPain, abandoned }
+
+class SessionRecord {
+  const SessionRecord({
+    required this.date,
+    required this.lessonId,
+    required this.variant,
+    required this.status,
+    required this.soreThroat,
+    required this.hoarse,
+  });
+
+  factory SessionRecord.fromJson(Map<String, dynamic> j) => SessionRecord(
+        date: DateTime.parse(j['date'] as String),
+        lessonId: j['lessonId'] as int,
+        variant: Variant.values.byName(j['variant'] as String),
+        status: SessionStatus.values.byName(j['status'] as String),
+        soreThroat: j['soreThroat'] as bool,
+        hoarse: j['hoarse'] as bool,
+      );
+
+  final DateTime date;
+  final int lessonId;
+  final Variant variant;
+  final SessionStatus status;
+  final bool soreThroat;
+  final bool hoarse;
+
+  Map<String, dynamic> toJson() => {
+        'date': date.toIso8601String(),
+        'lessonId': lessonId,
+        'variant': variant.name,
+        'status': status.name,
+        'soreThroat': soreThroat,
+        'hoarse': hoarse,
+      };
+}
+
+/// Local JSON storage. Decision: JSON file instead of drift for MVP
+/// (no codegen, data volume is tiny). Writes go to a temp file then rename.
+class HistoryStore {
+  /// [dir] null keeps data in memory only (tests).
+  HistoryStore(this.dir);
+
+  static const schemaVersion = 1;
+  final Directory? dir;
+  final List<SessionRecord> _records = [];
+
+  File? get _file => dir == null ? null : File('${dir!.path}${Platform.pathSeparator}history.json');
+
+  List<SessionRecord> get records => List.unmodifiable(_records);
+
+  Future<void> load() async {
+    _records.clear();
+    final file = _file;
+    if (file == null || !await file.exists()) return;
+    try {
+      final j = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      _records.addAll((j['sessions'] as List)
+          .map((e) => SessionRecord.fromJson(e as Map<String, dynamic>)));
+    } on FormatException {
+      // Corrupt file: keep a copy for diagnostics, start empty.
+      await file.rename('${file.path}.corrupt');
+    }
+  }
+
+  Future<void> add(SessionRecord r) async {
+    _records.add(r);
+    await _save();
+  }
+
+  Future<void> clear() async {
+    _records.clear();
+    final file = _file;
+    if (file != null && await file.exists()) await file.delete();
+  }
+
+  Future<void> _save() async {
+    final file = _file;
+    if (file == null) return;
+    await dir!.create(recursive: true);
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsString(jsonEncode({
+      'schemaVersion': schemaVersion,
+      'sessions': _records.map((r) => r.toJson()).toList(),
+    }));
+    await tmp.rename(file.path);
+  }
+
+  /// Index of the next lesson: one past the last completed lesson.
+  int nextLessonIndex(int lessonCount) {
+    final done = _records
+        .where((r) => r.status == SessionStatus.done)
+        .map((r) => r.lessonId)
+        .fold<int>(0, (m, id) => id > m ? id : m);
+    return done >= lessonCount ? lessonCount - 1 : done;
+  }
+
+  /// Completed or partially done sessions in the ISO week containing [now].
+  int sessionsThisWeek(DateTime now) {
+    final start = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
+    return _records
+        .where((r) => r.status != SessionStatus.abandoned && !r.date.isBefore(start))
+        .map((r) => DateTime(r.date.year, r.date.month, r.date.day))
+        .toSet()
+        .length;
+  }
+
+  /// FR-2.2: hoarseness reported on 21+ of the last 28 days.
+  bool persistentHoarseness(DateTime now) {
+    final from = now.subtract(const Duration(days: 28));
+    final days = _records
+        .where((r) => r.hoarse && r.date.isAfter(from))
+        .map((r) => DateTime(r.date.year, r.date.month, r.date.day))
+        .toSet();
+    return days.length >= 21;
+  }
+}

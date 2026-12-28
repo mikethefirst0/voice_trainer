@@ -1,38 +1,60 @@
 import 'package:flutter/material.dart';
 
 import '../content/models.dart';
+import '../session/history_store.dart';
 import 'exercise_screen.dart';
 
-enum SessionStatus { done, stoppedPain, abandoned }
+class HealthCheckResult {
+  const HealthCheckResult({this.variant, required this.sore, required this.hoarse});
 
-/// Runs health check, then exercises one by one. Returns the final status.
-Future<SessionStatus> runSession(
+  /// Null means the user chose to rest today.
+  final Variant? variant;
+  final bool sore;
+  final bool hoarse;
+}
+
+/// Runs health check, then exercises one by one. Returns the record to store,
+/// or null if the user backed out of the health check.
+Future<SessionRecord?> runSession(
   BuildContext context,
   Course course,
   Lesson lesson,
-  Variant requested,
-) async {
+  Variant requested, {
+  DateTime Function() clock = DateTime.now,
+}) async {
   final nav = Navigator.of(context);
-  final check = await nav.push<Variant?>(
+  final check = await nav.push<HealthCheckResult>(
     MaterialPageRoute(builder: (_) => HealthCheckScreen(requested: requested)),
   );
-  if (check == null) return SessionStatus.abandoned;
+  if (check == null) return null;
 
-  final plan = course.plan(lesson, check);
+  SessionRecord record(Variant v, SessionStatus s) => SessionRecord(
+        date: clock(),
+        lessonId: lesson.id,
+        variant: v,
+        status: s,
+        soreThroat: check.sore,
+        hoarse: check.hoarse,
+      );
+
+  final variant = check.variant;
+  if (variant == null) return record(Variant.silent, SessionStatus.abandoned);
+
+  final plan = course.plan(lesson, variant);
   for (var i = 0; i < plan.length; i++) {
     final outcome = await nav.push<ExerciseOutcome>(
       MaterialPageRoute(
         builder: (_) => ExerciseScreen(exercise: plan[i], index: i, count: plan.length),
       ),
     );
-    if (outcome == null) return SessionStatus.abandoned;
+    if (outcome == null) return record(variant, SessionStatus.abandoned);
     if (outcome == ExerciseOutcome.painStop) {
       await nav.push(MaterialPageRoute(builder: (_) => const StopScreen()));
-      return SessionStatus.stoppedPain;
+      return record(variant, SessionStatus.stoppedPain);
     }
   }
   await nav.push(MaterialPageRoute(builder: (_) => const DoneScreen()));
-  return SessionStatus.done;
+  return record(variant, SessionStatus.done);
 }
 
 class HealthCheckScreen extends StatefulWidget {
@@ -69,19 +91,19 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
           const SizedBox(height: 16),
           if (!problem)
             FilledButton(
-              onPressed: () => Navigator.pop(context, widget.requested),
+              onPressed: () => Navigator.pop(context, HealthCheckResult(variant: widget.requested, sore: false, hoarse: false)),
               child: const Text('Всё хорошо, начать'),
             )
           else ...[
             const Text('Сегодня голос лучше поберечь.'),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: () => Navigator.pop(context, Variant.silent),
+              onPressed: () => Navigator.pop(context, HealthCheckResult(variant: Variant.silent, sore: _sore, hoarse: _hoarse)),
               child: const Text('Занятие без голоса'),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(context, HealthCheckResult(sore: _sore, hoarse: _hoarse)),
               child: const Text('Отдохнуть сегодня'),
             ),
           ],
