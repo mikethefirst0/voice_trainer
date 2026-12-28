@@ -169,3 +169,10 @@ All Must items from product brief implemented. Not done: PDF import (needs real 
 
 Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >1). English UI: postponed by user (28.12.2026), do not start.
 - Tests 80/80. Pending on hardware: install release APK on phone 2602BPC18G.
+
+## 2026-12-28 enrichment (Myshcemer/Shagorost style)
+- Tabs: Сегодня | Тесты | Каталог | Знания | Прогресс.
+- Каталог: 50 exercises (c10c362). Знания: assets/course/articles.json, 15 sourced articles, lib/ui/knowledge_screen.dart (6daa510).
+- Тесты: lib/ui/tests_screen.dart + lib/session/test_store.dart (tests.json, in backup and delete-all): MPT stopwatch, count on exhale, pa-ta-ka 10 s, reading rate wpm, 5-item self-rating (own, not VHI). No numeric norms (no sources) - compare with self.
+- Release arm64 installed on EQUS8HAMWCINX8CM, 147 tests green.
+- Next: test results chart in Прогресс tab; more exercises toward ~100; more articles.
