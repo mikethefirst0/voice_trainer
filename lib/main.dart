@@ -8,6 +8,7 @@ import 'content/course_repository.dart';
 import 'content/models.dart';
 import 'session/history_store.dart';
 import 'session/profile_store.dart';
+import 'ui/data_screen.dart';
 import 'ui/history_screen.dart';
 import 'ui/record_panel.dart';
 import 'ui/recordings_screen.dart';
@@ -24,6 +25,7 @@ class AppDeps {
     this.voice,
     this.recordings,
     ProfileStore? profile,
+    this.base,
   }) : profile = profile ?? ProfileStore(null);
 
   final Course course;
@@ -33,6 +35,9 @@ class AppDeps {
   final VoiceIO? voice;
   final RecordingStore? recordings;
   final ProfileStore profile;
+
+  /// App data directory; null in in-memory tests.
+  final Directory? base;
 
   static Future<AppDeps> load() async {
     final course = await loadCourse();
@@ -50,6 +55,7 @@ class AppDeps {
       voice: DeviceVoiceIO(),
       recordings: recordings,
       profile: profile,
+      base: Directory(dir.path),
     );
   }
 }
@@ -220,6 +226,20 @@ class _HomeShellState extends State<HomeShell> {
           title: const Text('Тест Яндекса'),
           onTap: () =>
               go(YandexTestScreen(profile: deps.profile, clock: widget.clock)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.folder_outlined),
+          title: const Text('Данные'),
+          subtitle: const Text('Резервная копия, удаление'),
+          onTap: () => go(
+            DataScreen(
+              base: deps.base,
+              history: deps.history,
+              profile: deps.profile,
+              recordings: deps.recordings,
+              clock: widget.clock,
+            ),
+          ),
         ),
       ],
     );

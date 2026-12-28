@@ -9,9 +9,9 @@ import 'package:voice_trainer/session/profile_store.dart';
 import 'package:voice_trainer/ui/sounds_screens.dart';
 
 Course _course() => Course.fromJson(
-      jsonDecode(File('assets/course/course.json').readAsStringSync())
-          as Map<String, dynamic>,
-    );
+  jsonDecode(File('assets/course/course.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
 
 void main() {
   group('selectDrills', () {
@@ -19,7 +19,10 @@ void main() {
 
     test('every group has at least 3 drills, plus general material', () {
       for (final g in SoundGroup.values) {
-        expect(drills.where((d) => d.group == g).length, greaterThanOrEqualTo(3));
+        expect(
+          drills.where((d) => d.group == g).length,
+          greaterThanOrEqualTo(3),
+        );
       }
       expect(drills.where((d) => d.group == null), isNotEmpty);
     });
@@ -70,7 +73,8 @@ void main() {
 
     test('unknown group from newer version is ignored', () async {
       final dir = await Directory.systemTemp.createTemp('zv');
-      File('${dir.path}/profile.json').writeAsStringSync('{"mySounds":["zzz"]}');
+      File('${dir.path}/profile.json')
+          .writeAsStringSync('{"mySounds":["zzz"]}');
       final s = ProfileStore(dir);
       await s.load();
       expect(s.mySounds, isEmpty);

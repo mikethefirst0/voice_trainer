@@ -71,6 +71,13 @@
 - Manifest: queries VIEW https. Still no INTERNET permission.
 - Tests 24/24.
 
+## Stage 7 (autopilot)
+
+- `lib/session/backup.dart`: zip (archive 4.8.3) with manifest {app:zvuchi, version:1}; recordings only on opt-in. Restore validates everything before writing: whitelist names (blocks path traversal), JSON parse check, version check.
+- `lib/ui/data_screen.dart`: save via SAF (file_picker 13.6.3 static API: FilePicker.saveFile(bytes) -> Uri?, pickFile -> PlatformFile.readAsBytes), restore with confirm, delete all with two confirmations. Entry in 'Ещё'.
+- Fixed: progress indicator was spinning under confirmation dialogs; confirmations now precede work.
+- Tests 32/32.
+
 ## Next step
 
-Stage 7: data screen (delete all, backup zip via SAF), daily reminder; then lessons 3-14 content.
+Stage 8: daily reminder (flutter_local_notifications, inexact), then lessons 3-14 content, onboarding, about/disclaimer screen.
