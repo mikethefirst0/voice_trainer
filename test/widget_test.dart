@@ -58,7 +58,8 @@ void main() {
         c.exercises.values.map((e) => e.silentAlternative).whereType<String>(),
       );
       used.addAll(c.extras);
-      expect(used, c.exercises.keys.toSet());
+      // Exercises outside lessons are reachable from the catalog.
+      expect(c.exercises.keys.toSet().containsAll(used), isTrue);
     });
 
     test('speech exercises have a passage to read', () {

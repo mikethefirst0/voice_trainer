@@ -8,6 +8,7 @@ import 'package:voice_trainer/content/models.dart';
 import 'package:voice_trainer/main.dart';
 import 'package:voice_trainer/session/history_store.dart';
 import 'package:voice_trainer/session/profile_store.dart';
+import 'package:voice_trainer/ui/catalog_screen.dart';
 import 'package:voice_trainer/ui/compare_screen.dart';
 import 'package:voice_trainer/ui/data_screen.dart';
 import 'package:voice_trainer/ui/exercise_screen.dart';
@@ -158,6 +159,24 @@ void main() {
       ),
     ),
   );
+  testWidgets(
+    'catalog',
+    (t) => _pump(
+      t,
+      Scaffold(
+        body: CatalogView(
+          deps: AppDeps(course, HistoryStore(null)),
+          clock: DateTime.now,
+        ),
+      ),
+    ),
+  );
+  for (final e in course.exercises.values) {
+    testWidgets(
+      'exercise ${e.id}',
+      (t) => _pump(t, ExerciseScreen(exercise: e, index: 0, count: 1)),
+    );
+  }
   testWidgets('about', (t) => _pump(t, const AboutScreen()));
   testWidgets(
     'compare',

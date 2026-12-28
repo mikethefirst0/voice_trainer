@@ -1,0 +1,55 @@
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
+
+import 'content/course_repository.dart';
+import 'content/models.dart';
+import 'session/history_store.dart';
+import 'session/profile_store.dart';
+import 'session/reminders.dart';
+import 'voice/voice_io.dart';
+
+class AppDeps {
+  AppDeps(
+    this.course,
+    this.history, {
+    this.voice,
+    this.recordings,
+    ProfileStore? profile,
+    this.base,
+    this.reminders,
+  }) : profile = profile ?? ProfileStore(null);
+
+  final Course course;
+  final HistoryStore history;
+
+  /// Null disables recording (tests without a device).
+  final VoiceIO? voice;
+  final RecordingStore? recordings;
+  final ProfileStore profile;
+
+  /// App data directory; null in in-memory tests.
+  final Directory? base;
+  final Reminders? reminders;
+
+  static Future<AppDeps> load() async {
+    final course = await loadCourse();
+    final dir = await getApplicationSupportDirectory();
+    final history = HistoryStore(Directory(dir.path));
+    await history.load();
+    final profile = ProfileStore(Directory(dir.path));
+    await profile.load();
+    final recordings = RecordingStore(
+      Directory('${dir.path}${Platform.pathSeparator}recordings'),
+    );
+    return AppDeps(
+      course,
+      history,
+      voice: DeviceVoiceIO(),
+      recordings: recordings,
+      profile: profile,
+      base: Directory(dir.path),
+      reminders: DeviceReminders(),
+    );
+  }
+}

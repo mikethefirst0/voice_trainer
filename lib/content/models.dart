@@ -1,6 +1,21 @@
 import 'dart:math';
 
-enum Block { breath, voice, diction, speech }
+enum Block { breath, voice, diction, speech, articulation, relax }
+
+/// Catalog sections, in display order.
+enum Category {
+  relax('Расслабление'),
+  breath('Дыхание'),
+  voice('Голос'),
+  articulation('Артикуляция'),
+  diction('Дикция'),
+  speech('Речь'),
+  improv('Импровизация'),
+  performance('Выступление');
+
+  const Category(this.label);
+  final String label;
+}
 
 enum Variant { full, short, silent }
 
@@ -106,6 +121,21 @@ class Exercise {
 
   /// Text to read aloud, if the exercise has one.
   final String? passage;
+
+  Category get category {
+    if (id.startsWith('improv.') || id == 'speech.improv') {
+      return Category.improv;
+    }
+    if (id.startsWith('perf.')) return Category.performance;
+    return switch (block) {
+      Block.breath => Category.breath,
+      Block.voice => Category.voice,
+      Block.diction => Category.diction,
+      Block.speech => Category.speech,
+      Block.articulation => Category.articulation,
+      Block.relax => Category.relax,
+    };
+  }
 
   Exercise withDuration(int sec) => Exercise(
     id: id,

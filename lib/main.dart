@@ -1,15 +1,11 @@
-import 'dart:io';
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 
-import 'content/course_repository.dart';
+import 'app_deps.dart';
 import 'content/models.dart';
 import 'session/history_store.dart';
-import 'session/profile_store.dart';
-import 'session/reminders.dart';
+import 'ui/catalog_screen.dart';
 import 'ui/data_screen.dart';
+import 'ui/exercise_extras.dart';
 import 'ui/extras_screen.dart';
 import 'ui/history_screen.dart';
 import 'ui/info_screens.dart';
@@ -17,56 +13,12 @@ import 'ui/lesson_list_screen.dart';
 import 'ui/reminder_screen.dart';
 import 'ui/record_panel.dart';
 import 'ui/recordings_screen.dart';
-import 'voice/voice_io.dart';
 import 'ui/session_flow.dart';
 import 'ui/sounds_screens.dart';
 
+export 'app_deps.dart';
+
 void main() => runApp(const ZvuchiApp());
-
-class AppDeps {
-  AppDeps(
-    this.course,
-    this.history, {
-    this.voice,
-    this.recordings,
-    ProfileStore? profile,
-    this.base,
-    this.reminders,
-  }) : profile = profile ?? ProfileStore(null);
-
-  final Course course;
-  final HistoryStore history;
-
-  /// Null disables recording (tests without a device).
-  final VoiceIO? voice;
-  final RecordingStore? recordings;
-  final ProfileStore profile;
-
-  /// App data directory; null in in-memory tests.
-  final Directory? base;
-  final Reminders? reminders;
-
-  static Future<AppDeps> load() async {
-    final course = await loadCourse();
-    final dir = await getApplicationSupportDirectory();
-    final history = HistoryStore(Directory(dir.path));
-    await history.load();
-    final profile = ProfileStore(Directory(dir.path));
-    await profile.load();
-    final recordings = RecordingStore(
-      Directory('${dir.path}${Platform.pathSeparator}recordings'),
-    );
-    return AppDeps(
-      course,
-      history,
-      voice: DeviceVoiceIO(),
-      recordings: recordings,
-      profile: profile,
-      base: Directory(dir.path),
-      reminders: DeviceReminders(),
-    );
-  }
-}
 
 class ZvuchiApp extends StatelessWidget {
   const ZvuchiApp({super.key, this.deps, this.clock = DateTime.now});
@@ -127,6 +79,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
+  static const _titles = ['Сегодня', 'Каталог', 'Прогресс'];
   late int _track = _initialTrack();
 
   int _initialTrack() {
@@ -140,61 +93,13 @@ class _HomeShellState extends State<HomeShell> {
 
   Future<void> _start(Lesson lesson, Variant v) async {
     final d = widget.deps;
-    final voice = d.voice;
-    final recs = d.recordings;
     final r = await runSession(
       context,
       d.course,
       lesson,
       v,
       clock: widget.clock,
-      extraFor: (e) {
-        if (e.id == 'diction.twisters') {
-          return DrillList(
-            drills: selectDrills(
-              d.course.drills,
-              d.profile.mySounds,
-              4,
-              Random(),
-            ),
-          );
-        }
-        // Improv and performance takes stay out of before/after comparison.
-        final improv = e.id.startsWith('improv.') || e.id.startsWith('perf.');
-        final prompt = switch (e.id) {
-          'improv.story' => TopicCard(
-            topics: d.course.words,
-            random: Random(),
-            count: 3,
-            label: 'Три слова',
-            nextLabel: 'Другие слова',
-          ),
-          'improv.pause' ||
-          'improv.minute' ||
-          'perf.structure' ||
-          'perf.open' ||
-          'perf.eyes' ||
-          'perf.take' => TopicCard(topics: d.course.topics, random: Random()),
-          _ => null,
-        };
-        final panel = e.block == Block.speech && voice != null && recs != null
-            ? RecordPanel(
-                voice: voice,
-                // Improv recordings stay out of the before/after comparison.
-                pathFor: improv
-                    ? (now) => recs.newPath(now, prefix: 'imp')
-                    : recs.newPath,
-                clock: widget.clock,
-              )
-            : null;
-        if (prompt != null || panel != null) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [?prompt, ?panel],
-          );
-        }
-        return const SizedBox.shrink();
-      },
+      extraFor: (e) => exerciseExtra(d, e, widget.clock),
     );
     if (r == null) return;
     await widget.deps.history.add(r);
@@ -444,19 +349,39 @@ class _HomeShellState extends State<HomeShell> {
       ],
     );
     return Scaffold(
-      appBar: AppBar(title: Text(const ['Сегодня', 'Прогресс', 'Ещё'][_tab])),
+      appBar: AppBar(
+        title: Text(_titles[_tab]),
+        actions: [
+          IconButton(
+            tooltip: 'Настройки',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  appBar: AppBar(title: const Text('Настройки')),
+                  body: _more(deps),
+                ),
+              ),
+            ).then((_) => setState(() {})),
+          ),
+        ],
+      ),
       body: switch (_tab) {
         0 => today,
-        1 => _progress(deps),
-        _ => _more(deps),
+        1 => CatalogView(deps: deps, clock: widget.clock),
+        _ => _progress(deps),
       },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.today), label: 'Сегодня'),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Прогресс'),
-          NavigationDestination(icon: Icon(Icons.more_horiz), label: 'Ещё'),
+          NavigationDestination(
+            icon: Icon(Icons.fitness_center),
+            label: 'Каталог',
+          ),
+          NavigationDestination(icon: Icon(Icons.insights), label: 'Прогресс'),
         ],
       ),
     );
