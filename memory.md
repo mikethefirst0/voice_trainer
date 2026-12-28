@@ -93,6 +93,12 @@
 - Known gap: silent variant of some lessons is only 2 exercises (dedupe of breath.hand); acceptable for MVP.
 - Tests 39/39.
 
+## Stage 9b (autopilot)
+
+- `lib/ui/info_screens.dart`: OnboardingScreen (shown until profile.onboardingDone), AboutScreen with disclaimer and source links.
+- `lib/ui/compare_screen.dart`: comparisonPair = earliest vs latest recording if 27+ days apart (all speech recordings use the same passage); random A/B, reveal after choice. Locked hint in recordings list otherwise.
+- Tests 43/43.
+
 ## Next step
 
-Stage 9b: onboarding (disclaimer, my sounds, reminder), about screen with sources/licenses, blind before/after comparison (FR-4.3) using recordings tagged baseline/final.
+Stage 10: audit pass (/audit) over lib/, fix findings; accessibility check (200% font); release-ready debug APK. Then MVP feature-complete except PDF import (needs real Yandex report).

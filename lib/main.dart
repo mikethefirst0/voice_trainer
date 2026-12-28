@@ -11,6 +11,7 @@ import 'session/profile_store.dart';
 import 'session/reminders.dart';
 import 'ui/data_screen.dart';
 import 'ui/history_screen.dart';
+import 'ui/info_screens.dart';
 import 'ui/reminder_screen.dart';
 import 'ui/record_panel.dart';
 import 'ui/recordings_screen.dart';
@@ -241,6 +242,11 @@ class _HomeShellState extends State<HomeShell> {
             ),
           ),
         ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: const Text('О приложении'),
+          onTap: () => go(const AboutScreen()),
+        ),
+        ListTile(
           leading: const Icon(Icons.folder_outlined),
           title: const Text('Данные'),
           subtitle: const Text('Резервная копия, удаление'),
@@ -262,6 +268,14 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final deps = widget.deps;
+    if (!deps.profile.onboardingDone) {
+      return OnboardingScreen(
+        onDone: () async {
+          await deps.profile.setOnboardingDone();
+          if (mounted) setState(() {});
+        },
+      );
+    }
     final lessons = deps.course.lessons;
     final lesson = lessons[deps.history.nextLessonIndex(lessons.length)];
     final week = deps.history.sessionsThisWeek(widget.clock());

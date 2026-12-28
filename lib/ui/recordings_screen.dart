@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../voice/voice_io.dart';
+import 'compare_screen.dart';
 
 class RecordingsScreen extends StatefulWidget {
   const RecordingsScreen({super.key, required this.store, required this.voice});
@@ -64,8 +65,33 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
         }
         final files = snap.data!;
         if (files.isEmpty) return const Center(child: Text('Записей пока нет'));
+        final pair = comparisonPair(files);
         return ListView(
           children: [
+            if (pair != null)
+              ListTile(
+                leading: const Icon(Icons.compare_arrows),
+                title: const Text('Было / стало'),
+                subtitle: const Text(
+                  'Сравнить первую и последнюю запись вслепую',
+                ),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => CompareScreen(
+                      before: pair.$1,
+                      after: pair.$2,
+                      voice: widget.voice,
+                    ),
+                  ),
+                ),
+              )
+            else
+              const ListTile(
+                leading: Icon(Icons.lock_clock),
+                title: Text('Было / стало'),
+                subtitle: Text('Откроется через 4 недели после первой записи'),
+              ),
             for (final f in files)
               ListTile(
                 title: Text(title(f)),

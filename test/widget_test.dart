@@ -124,6 +124,11 @@ void main() {
     final store = HistoryStore(null);
     await tester.pumpWidget(ZvuchiApp(deps: AppDeps(c, store)));
     await tester.pumpAndSettle();
+    expect(find.textContaining('не медицинское изделие'), findsOneWidget);
+    await tester.ensureVisible(find.text('Начать'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Начать'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Начать, 10 минут'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Всё хорошо, начать'));
@@ -144,6 +149,11 @@ void main() {
     await tester.pumpWidget(
       ZvuchiApp(deps: AppDeps(_course(), HistoryStore(null))),
     );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('не медицинское изделие'), findsOneWidget);
+    await tester.ensureVisible(find.text('Начать'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Начать'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Коротко, 3 минуты'));
     await tester.pumpAndSettle();
