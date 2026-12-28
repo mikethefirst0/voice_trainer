@@ -105,6 +105,7 @@
 - Fixed: StopScreen/DoneScreen overflowed at 200% font (Column -> ListView).
 - Fixed: unhandled exception when recording start fails (mic busy) -> snackbar.
 - `test/a11y_test.dart`: 13 screens at 360x780, textScaler 2.0, no overflow.
+- Release arm64 APK: 19.1 MB (NFR-4 <= 30 MB met), signed with debug key.
 - Tests 58/58. Debug arm64 APK builds: `build/app/outputs/flutter-apk/app-debug.apk`.
 
 ## MVP status
