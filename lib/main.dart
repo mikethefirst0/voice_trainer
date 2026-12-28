@@ -417,28 +417,36 @@ class _HomeShellState extends State<HomeShell> {
           },
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) {
-          if (i != _tab) Haptics.selection();
-          setState(() => _tab = i);
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.today), label: 'Сегодня'),
-          NavigationDestination(
-            icon: Icon(Icons.assignment_outlined),
-            label: 'Тесты',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.fitness_center),
-            label: 'Каталог',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            label: 'Знания',
-          ),
-          NavigationDestination(icon: Icon(Icons.insights), label: 'Прогресс'),
-        ],
+      // Tab labels are single words: cap their scale so they never break
+      // mid-word (system navigation does the same); body text still scales.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.0,
+        child: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (i) {
+            if (i != _tab) Haptics.selection();
+            setState(() => _tab = i);
+          },
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.today), label: 'Сегодня'),
+            NavigationDestination(
+              icon: Icon(Icons.assignment_outlined),
+              label: 'Тесты',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.fitness_center),
+              label: 'Каталог',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
+              label: 'Знания',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.insights),
+              label: 'Прогресс',
+            ),
+          ],
+        ),
       ),
     );
   }
