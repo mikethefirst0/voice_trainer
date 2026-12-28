@@ -114,6 +114,21 @@ class HistoryStore {
     return next >= lessonIds.length ? lessonIds.length - 1 : next;
   }
 
+  /// Lessons finished at least once (any variant, status done).
+  Set<int> get doneLessons => {
+    for (final r in _records)
+      if (r.status == SessionStatus.done) r.lessonId,
+  };
+
+  /// True if a session (not abandoned) happened on [day]'s calendar date.
+  bool practicedOn(DateTime day) => _records.any(
+    (r) =>
+        r.status != SessionStatus.abandoned &&
+        r.date.year == day.year &&
+        r.date.month == day.month &&
+        r.date.day == day.day,
+  );
+
   /// Completed or partially done sessions in the ISO week containing [now].
   int sessionsThisWeek(DateTime now) {
     final start = DateTime(

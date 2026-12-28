@@ -167,5 +167,5 @@ All Must items from product brief implemented. Not done: PDF import (needs real 
 
 ## Next step
 
-Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >1). Candidates: English UI.
+Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >1). English UI: postponed by user (28.12.2026), do not start.
 - Tests 80/80. Pending on hardware: install release APK on phone 2602BPC18G.

@@ -315,4 +315,58 @@ void main() {
     expect(find.text('Занятие 1. Первая минута'), findsOneWidget);
     expect(find.textContaining('Советуем начать'), findsOneWidget);
   });
+
+  testWidgets('lesson list: repeat done lesson, later ones locked', (
+    tester,
+  ) async {
+    final p = ProfileStore(null);
+    await p.setOnboardingDone();
+    final h = HistoryStore(null);
+    for (final id in [1, 2]) {
+      await h.add(
+        SessionRecord(
+          date: DateTime(2026, 12, 1),
+          lessonId: id,
+          variant: Variant.full,
+          status: SessionStatus.done,
+          soreThroat: false,
+          hoarse: false,
+        ),
+      );
+    }
+    await tester.pumpWidget(ZvuchiApp(deps: AppDeps(_course(), h, profile: p)));
+    await tester.pumpAndSettle();
+    expect(find.text('Пройдено 2 из 14'), findsOneWidget);
+    expect(find.text('Занятие 3. Звук в маске'), findsOneWidget);
+    await tester.ensureVisible(find.text('Все занятия'));
+    await tester.tap(find.text('Все занятия'));
+    await tester.pumpAndSettle();
+    expect(find.text('Пройдено, можно повторить'), findsNWidgets(2));
+    expect(find.text('Следующее'), findsOneWidget);
+    await tester.tap(find.text('Занятие 5. Трель и шаг'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Начать, 10 минут'), findsNothing, reason: 'locked');
+    await tester.tap(find.text('Занятие 1. Знакомство'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Коротко, 3 минуты').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Перед занятием'), findsOneWidget);
+  });
+
+  test('practicedOn ignores abandoned sessions', () async {
+    final h = HistoryStore(null);
+    SessionRecord r(SessionStatus s) => SessionRecord(
+      date: DateTime(2026, 12, 28, 10),
+      lessonId: 1,
+      variant: Variant.full,
+      status: s,
+      soreThroat: false,
+      hoarse: false,
+    );
+    await h.add(r(SessionStatus.abandoned));
+    expect(h.practicedOn(DateTime(2026, 12, 28)), isFalse);
+    await h.add(r(SessionStatus.stoppedPain));
+    expect(h.practicedOn(DateTime(2026, 12, 28, 23)), isTrue);
+    expect(h.practicedOn(DateTime(2026, 12, 29)), isFalse);
+  });
 }

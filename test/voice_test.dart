@@ -125,7 +125,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Остановить запись'));
     await tester.pumpAndSettle();
-    expect(find.text('Дубль 1'), findsNothing, reason: 'single take: plain listen');
+    expect(
+      find.text('Дубль 1'),
+      findsNothing,
+      reason: 'single take: plain listen',
+    );
     await tester.tap(find.text('Ещё раз'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Остановить запись'));

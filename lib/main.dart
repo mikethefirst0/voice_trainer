@@ -13,6 +13,7 @@ import 'ui/data_screen.dart';
 import 'ui/extras_screen.dart';
 import 'ui/history_screen.dart';
 import 'ui/info_screens.dart';
+import 'ui/lesson_list_screen.dart';
 import 'ui/reminder_screen.dart';
 import 'ui/record_panel.dart';
 import 'ui/recordings_screen.dart';
@@ -336,7 +337,10 @@ class _HomeShellState extends State<HomeShell> {
     final tracks = deps.course.tracks;
     final track = tracks[_track.clamp(0, tracks.length - 1)];
     final lessons = deps.course.lessonsOf(track);
-    final lesson = lessons[deps.history.nextIndexIn(track.lessonIds)];
+    final nextIndex = deps.history.nextIndexIn(track.lessonIds);
+    final lesson = lessons[nextIndex];
+    final done = deps.history.doneLessons;
+    final doneHere = track.lessonIds.where(done.contains).length;
     final week = deps.history.sessionsThisWeek(widget.clock());
     final today = ListView(
       padding: const EdgeInsets.all(16),
@@ -378,6 +382,30 @@ class _HomeShellState extends State<HomeShell> {
         OutlinedButton(
           onPressed: () => _start(lesson, Variant.short),
           child: const Text('Коротко, 3 минуты'),
+        ),
+        const SizedBox(height: 16),
+        Text('Пройдено $doneHere из ${lessons.length}'),
+        const SizedBox(height: 4),
+        LinearProgressIndicator(
+          value: doneHere / lessons.length,
+          semanticsLabel: 'Прогресс курса',
+        ),
+        TextButton(
+          onPressed: () async {
+            final pick = await Navigator.push<(Lesson, Variant)>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => LessonListScreen(
+                  track: track,
+                  lessons: lessons,
+                  done: done,
+                  nextIndex: nextIndex,
+                ),
+              ),
+            );
+            if (pick != null) await _start(pick.$1, pick.$2);
+          },
+          child: const Text('Все занятия'),
         ),
         const SizedBox(height: 24),
         if (deps.profile.retestDue(widget.clock()))
