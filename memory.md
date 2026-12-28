@@ -153,6 +153,11 @@ All Must items from product brief implemented. Not done: PDF import (needs real 
 - History shows lesson titles instead of numbers.
 - Tests 78/78, analyze clean.
 
+## Stage 16 (autopilot): content self-review
+
+- DECISION (user, 28.12.2026): no speech therapist / expert review. Agent reviews content itself. Do not list expert review as open item.
+- Fixes: exaggerate gets silent-mode step; straw gets no-straw fallback; breath.hand gets sitting/standing continuation. Replaced 4 weak/misgrouped drills (Полкан -> Дед Додон (dental), Купи кипу пик -> Кукушка (velar), Флот -> Фёдор Фомич (labiodental), Бойкий строй -> Майка, Райка и Зойка (palatal)). No Yandex report materials copied.
+
 ## Next step
 
-Done: selected course persisted (profile.trackId). Candidates: 'Выступление' course (needs video - bigger); English UI. Pending on hardware: install release APK on phone 2602BPC18G.
+'Выступление' course (audio-first: structure, pauses, rehearsal with one fix per take). English UI later. Pending on hardware: install release APK on phone 2602BPC18G.
