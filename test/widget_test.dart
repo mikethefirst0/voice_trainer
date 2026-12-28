@@ -36,6 +36,7 @@ void main() {
       expect(c.tracks.map((t) => (t.id, t.lessonIds.length)), [
         ('voice', 14),
         ('improv', 10),
+        ('perf', 8),
       ]);
       final used = <String>{};
       for (final l in c.lessons) {

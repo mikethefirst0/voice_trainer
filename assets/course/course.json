@@ -269,6 +269,80 @@
       "evidence": "B",
       "silent": false,
       "silentAlternative": "diction.exaggerate"
+    },
+    {
+      "id": "perf.structure",
+      "block": "speech",
+      "title": "Скелет выступления",
+      "durationSec": 180,
+      "steps": [
+        "Возьмите тему ниже.",
+        "Первая фраза — главная мысль одним предложением.",
+        "Два довода, у каждого — пример из жизни.",
+        "Вывод: повторите главную мысль другими словами.",
+        "Расскажите всё вслух за 2 минуты."
+      ],
+      "feel": "Вы знаете, где находитесь: мысль, довод, довод, вывод.",
+      "commonMistake": "Начинать с предыстории и не доходить до главного.",
+      "stopWhen": "Голос сел или больно — остановитесь.",
+      "evidence": "B",
+      "silent": false,
+      "silentAlternative": "diction.exaggerate"
+    },
+    {
+      "id": "perf.open",
+      "block": "speech",
+      "title": "Сильное начало",
+      "durationSec": 120,
+      "steps": [
+        "Начните тему ниже тремя способами, по 2–3 фразы.",
+        "1) С вопроса к слушателям.",
+        "2) С неожиданного факта или числа.",
+        "3) С короткого случая из жизни.",
+        "Выберите начало, которое понравилось больше."
+      ],
+      "feel": "Первая фраза звучит уверенно, без «ну вот, значит».",
+      "commonMistake": "Извиняться в начале: «я не готовился».",
+      "stopWhen": "Голос сел или больно — остановитесь.",
+      "evidence": "C",
+      "silent": false,
+      "silentAlternative": "diction.exaggerate"
+    },
+    {
+      "id": "perf.eyes",
+      "block": "speech",
+      "title": "Взгляд и паузы",
+      "durationSec": 120,
+      "steps": [
+        "Выберите в комнате три точки: слева, в центре, справа.",
+        "Говорите на тему, одна мысль — одной точке.",
+        "Переводите взгляд только в паузе, не на середине фразы.",
+        "Закончили мысль — пауза, вдох, следующая точка."
+      ],
+      "feel": "Паузы совпадают с переводом взгляда, речь не спешит.",
+      "commonMistake": "Бегать глазами и говорить без остановки.",
+      "stopWhen": "Голос сел или больно — остановитесь.",
+      "evidence": "C",
+      "silent": false,
+      "silentAlternative": "diction.exaggerate"
+    },
+    {
+      "id": "perf.take",
+      "block": "speech",
+      "title": "Дубль с одной правкой",
+      "durationSec": 180,
+      "steps": [
+        "Минута на тему ниже — запишите.",
+        "Послушайте и выберите одну правку: паузы, темп, громкость, окончания или «э-э».",
+        "Запишите второй дубль, исправляя только её.",
+        "Сравните дубли: стало ли лучше именно это."
+      ],
+      "feel": "Внимание на одной вещи, остальное — как получится.",
+      "commonMistake": "Пытаться исправить всё сразу.",
+      "stopWhen": "Голос сел или больно — остановитесь.",
+      "evidence": "A",
+      "silent": false,
+      "silentAlternative": "diction.exaggerate"
     }
   ],
   "lessons": [
@@ -631,6 +705,126 @@
         "voice.hum",
         "improv.story"
       ]
+    },
+    {
+      "id": 201,
+      "title": "Занятие 1. Скелет речи",
+      "full": [
+        "breath.count",
+        "voice.straw",
+        "perf.structure",
+        "perf.take"
+      ],
+      "short": [
+        "breath.count",
+        "voice.straw",
+        "perf.structure"
+      ]
+    },
+    {
+      "id": 202,
+      "title": "Занятие 2. Первая фраза",
+      "full": [
+        "breath.hand",
+        "voice.hum",
+        "perf.open",
+        "perf.take"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.hum",
+        "perf.open"
+      ]
+    },
+    {
+      "id": 203,
+      "title": "Занятие 3. Взгляд",
+      "full": [
+        "breath.count",
+        "voice.trill",
+        "perf.eyes",
+        "perf.take"
+      ],
+      "short": [
+        "breath.count",
+        "voice.trill",
+        "perf.eyes"
+      ]
+    },
+    {
+      "id": 204,
+      "title": "Занятие 4. Мысль за мыслью",
+      "full": [
+        "breath.hand",
+        "voice.glide",
+        "perf.structure",
+        "perf.take"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.glide",
+        "perf.structure"
+      ]
+    },
+    {
+      "id": 205,
+      "title": "Занятие 5. Три начала",
+      "full": [
+        "breath.count",
+        "voice.straw",
+        "perf.open",
+        "perf.take"
+      ],
+      "short": [
+        "breath.count",
+        "voice.straw",
+        "perf.open"
+      ]
+    },
+    {
+      "id": 206,
+      "title": "Занятие 6. Паузы и взгляд",
+      "full": [
+        "breath.hand",
+        "voice.hum",
+        "perf.eyes",
+        "perf.take"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.hum",
+        "perf.eyes"
+      ]
+    },
+    {
+      "id": 207,
+      "title": "Занятие 7. Генеральная репетиция",
+      "full": [
+        "breath.count",
+        "voice.trill",
+        "perf.structure",
+        "perf.take"
+      ],
+      "short": [
+        "breath.count",
+        "voice.trill",
+        "perf.structure"
+      ]
+    },
+    {
+      "id": 208,
+      "title": "Занятие 8. Итог курса",
+      "full": [
+        "breath.hand",
+        "voice.glide",
+        "perf.open",
+        "perf.take"
+      ],
+      "short": [
+        "breath.hand",
+        "voice.glide",
+        "perf.open"
+      ]
     }
   ],
   "drills": [
@@ -840,6 +1034,20 @@
         108,
         109,
         110
+      ]
+    },
+    {
+      "id": "perf",
+      "title": "Выступление",
+      "lessons": [
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208
       ]
     }
   ]

@@ -158,7 +158,8 @@ class _HomeShellState extends State<HomeShell> {
             ),
           );
         }
-        final improv = e.id.startsWith('improv.');
+        // Improv and performance takes stay out of before/after comparison.
+        final improv = e.id.startsWith('improv.') || e.id.startsWith('perf.');
         final prompt = switch (e.id) {
           'improv.story' => TopicCard(
             topics: d.course.words,
@@ -167,10 +168,12 @@ class _HomeShellState extends State<HomeShell> {
             label: 'Три слова',
             nextLabel: 'Другие слова',
           ),
-          'improv.pause' || 'improv.minute' => TopicCard(
-            topics: d.course.topics,
-            random: Random(),
-          ),
+          'improv.pause' ||
+          'improv.minute' ||
+          'perf.structure' ||
+          'perf.open' ||
+          'perf.eyes' ||
+          'perf.take' => TopicCard(topics: d.course.topics, random: Random()),
           _ => null,
         };
         final panel = e.block == Block.speech && voice != null && recs != null
@@ -339,16 +342,20 @@ class _HomeShellState extends State<HomeShell> {
       padding: const EdgeInsets.all(16),
       children: [
         if (tracks.length > 1) ...[
-          SegmentedButton<int>(
-            segments: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
               for (var i = 0; i < tracks.length; i++)
-                ButtonSegment(value: i, label: Text(tracks[i].title)),
+                ChoiceChip(
+                  label: Text(tracks[i].title),
+                  selected: _track == i,
+                  onSelected: (_) {
+                    setState(() => _track = i);
+                    deps.profile.setTrack(tracks[i].id);
+                  },
+                ),
             ],
-            selected: {_track},
-            onSelectionChanged: (s) {
-              setState(() => _track = s.first);
-              deps.profile.setTrack(tracks[s.first].id);
-            },
           ),
           if (_track > 0 &&
               deps.history.nextIndexIn(tracks.first.lessonIds) == 0)

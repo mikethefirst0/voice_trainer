@@ -158,6 +158,13 @@ All Must items from product brief implemented. Not done: PDF import (needs real 
 - DECISION (user, 28.12.2026): no speech therapist / expert review. Agent reviews content itself. Do not list expert review as open item.
 - Fixes: exaggerate gets silent-mode step; straw gets no-straw fallback; breath.hand gets sitting/standing continuation. Replaced 4 weak/misgrouped drills (Полкан -> Дед Додон (dental), Купи кипу пик -> Кукушка (velar), Флот -> Фёдор Фомич (labiodental), Бойкий строй -> Майка, Райка и Зойка (palatal)). No Yandex report materials copied.
 
+## Stage 17 (autopilot): performance course
+
+- course.json: 4 exercises perf.structure (B), perf.open (C), perf.eyes (C), perf.take (A: practice + one-fix feedback, Van Ginkel 2015); course 'perf' lessons 201-208 (warm-up + structure|open|eyes + take). Audio only; video rejected (camera plugin, storage, privacy; audio already covers rehearsal loop).
+- perf.* get TopicCard + RecordPanel with imp_ prefix (excluded from before/after).
+- Course switch: SegmentedButton -> Wrap of ChoiceChips (3 long titles at 200% font). Verified on emulator at font_scale 2.0: home and perf exercise screen render fully.
+- Tests 79/79.
+
 ## Next step
 
-'Выступление' course (audio-first: structure, pauses, rehearsal with one fix per take). English UI later. Pending on hardware: install release APK on phone 2602BPC18G.
+Candidates: side-by-side compare of two takes inside perf.take; English UI. Pending on hardware: install release APK on phone 2602BPC18G.
