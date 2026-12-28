@@ -190,3 +190,4 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - 2026-12-28: article pausebreath (21 articles; breath groups, Rochet-Capellan & Fuchs 2013).
 - 2026-12-28: article phraseend (22 articles).
 - 2026-12-28: article lists (23 articles).
+- 2026-12-28: article fasttopic (24 articles).
