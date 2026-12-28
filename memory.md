@@ -63,6 +63,14 @@
 - Fixed: awaiting broadcast subscription cancel hung stop; now unawaited.
 - Tests 17/17. Not verified on a real device yet (user away).
 
+## Stage 6 (autopilot)
+
+- SoundGroup enum (6 groups) + Drill + selectDrills (60% targeted, top-up fallback) in models.dart. 21 folk tongue twisters in course.json, exercise diction.twisters, lesson 2.
+- `lib/session/profile_store.dart`: mySounds + manual Yandex result (profile.json). Unknown enum names ignored.
+- `lib/ui/sounds_screens.dart`: MySoundsScreen, YandexTestScreen (external browser via url_launcher 6.3.3, confirm before merging into my sounds), DrillList. Third tab 'Ещё'.
+- Manifest: queries VIEW https. Still no INTERNET permission.
+- Tests 24/24.
+
 ## Next step
 
-Stage 6: 'Мои звуки' (FR-5) + Yandex test manual entry (FR-6), then content for lessons 2-14, then reminders, backup/delete-all.
+Stage 7: data screen (delete all, backup zip via SAF), daily reminder; then lessons 3-14 content.

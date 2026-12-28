@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -6,16 +7,24 @@ import 'package:path_provider/path_provider.dart';
 import 'content/course_repository.dart';
 import 'content/models.dart';
 import 'session/history_store.dart';
+import 'session/profile_store.dart';
 import 'ui/history_screen.dart';
 import 'ui/record_panel.dart';
 import 'ui/recordings_screen.dart';
 import 'voice/voice_io.dart';
 import 'ui/session_flow.dart';
+import 'ui/sounds_screens.dart';
 
 void main() => runApp(const ZvuchiApp());
 
 class AppDeps {
-  const AppDeps(this.course, this.history, {this.voice, this.recordings});
+  AppDeps(
+    this.course,
+    this.history, {
+    this.voice,
+    this.recordings,
+    ProfileStore? profile,
+  }) : profile = profile ?? ProfileStore(null);
 
   final Course course;
   final HistoryStore history;
@@ -23,14 +32,25 @@ class AppDeps {
   /// Null disables recording (tests without a device).
   final VoiceIO? voice;
   final RecordingStore? recordings;
+  final ProfileStore profile;
 
   static Future<AppDeps> load() async {
     final course = await loadCourse();
     final dir = await getApplicationSupportDirectory();
     final history = HistoryStore(Directory(dir.path));
     await history.load();
-    final recordings = RecordingStore(Directory('${dir.path}${Platform.pathSeparator}recordings'));
-    return AppDeps(course, history, voice: DeviceVoiceIO(), recordings: recordings);
+    final profile = ProfileStore(Directory(dir.path));
+    await profile.load();
+    final recordings = RecordingStore(
+      Directory('${dir.path}${Platform.pathSeparator}recordings'),
+    );
+    return AppDeps(
+      course,
+      history,
+      voice: DeviceVoiceIO(),
+      recordings: recordings,
+      profile: profile,
+    );
   }
 }
 
@@ -43,10 +63,10 @@ class ZvuchiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Звучи',
-        theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-        home: _Loader(deps: deps, clock: clock),
-      );
+    title: 'Звучи',
+    theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+    home: _Loader(deps: deps, clock: clock),
+  );
 }
 
 class _Loader extends StatefulWidget {
@@ -60,22 +80,25 @@ class _Loader extends StatefulWidget {
 }
 
 class _LoaderState extends State<_Loader> {
-  late final Future<AppDeps> _deps =
-      widget.deps != null ? Future.value(widget.deps) : AppDeps.load();
+  late final Future<AppDeps> _deps = widget.deps != null
+      ? Future.value(widget.deps)
+      : AppDeps.load();
 
   @override
   Widget build(BuildContext context) => FutureBuilder<AppDeps>(
-        future: _deps,
-        builder: (context, snap) {
-          if (snap.hasError) {
-            return Scaffold(body: Center(child: Text('Не удалось загрузить: ${snap.error}')));
-          }
-          if (!snap.hasData) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
-          }
-          return HomeShell(deps: snap.data!, clock: widget.clock);
-        },
-      );
+    future: _deps,
+    builder: (context, snap) {
+      if (snap.hasError) {
+        return Scaffold(
+          body: Center(child: Text('Не удалось загрузить: ${snap.error}')),
+        );
+      }
+      if (!snap.hasData) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      return HomeShell(deps: snap.data!, clock: widget.clock);
+    },
+  );
 }
 
 class HomeShell extends StatefulWidget {
@@ -102,11 +125,26 @@ class _HomeShellState extends State<HomeShell> {
       lesson,
       v,
       clock: widget.clock,
-      extraFor: voice == null || recs == null
-          ? null
-          : (e) => e.block == Block.speech
-              ? RecordPanel(voice: voice, pathFor: recs.newPath, clock: widget.clock)
-              : const SizedBox.shrink(),
+      extraFor: (e) {
+        if (e.id == 'diction.twisters') {
+          return DrillList(
+            drills: selectDrills(
+              d.course.drills,
+              d.profile.mySounds,
+              4,
+              Random(),
+            ),
+          );
+        }
+        if (e.block == Block.speech && voice != null && recs != null) {
+          return RecordPanel(
+            voice: voice,
+            pathFor: recs.newPath,
+            clock: widget.clock,
+          );
+        }
+        return const SizedBox.shrink();
+      },
     );
     if (r == null) return;
     await widget.deps.history.add(r);
@@ -125,9 +163,16 @@ class _HomeShellState extends State<HomeShell> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Хрипота держится долго'),
-        content: const Text('Вы отмечали хриплый голос почти каждый день последние 4 недели. '
-            'Это повод показаться врачу — ЛОРу или фониатру.'),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Понятно'))],
+        content: const Text(
+          'Вы отмечали хриплый голос почти каждый день последние 4 недели. '
+          'Это повод показаться врачу — ЛОРу или фониатру.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Понятно'),
+          ),
+        ],
       ),
     );
   }
@@ -135,19 +180,49 @@ class _HomeShellState extends State<HomeShell> {
   Widget _progress(AppDeps deps) {
     final voice = deps.voice;
     final recs = deps.recordings;
-    return Column(children: [
-      if (voice != null && recs != null)
-        ListTile(
-          leading: const Icon(Icons.mic),
-          title: const Text('Мои записи'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => RecordingsScreen(store: recs, voice: voice)),
+    return Column(
+      children: [
+        if (voice != null && recs != null)
+          ListTile(
+            leading: const Icon(Icons.mic),
+            title: const Text('Мои записи'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => RecordingsScreen(store: recs, voice: voice),
+              ),
+            ),
           ),
+        Expanded(child: HistoryView(store: deps.history)),
+      ],
+    );
+  }
+
+  Widget _more(AppDeps deps) {
+    void go(Widget w) => Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => w),
+    ).then((_) => setState(() {}));
+    final mine = deps.profile.mySounds;
+    return ListView(
+      children: [
+        ListTile(
+          leading: const Icon(Icons.record_voice_over),
+          title: const Text('Мои звуки'),
+          subtitle: Text(
+            mine.isEmpty ? 'Не выбраны' : mine.map((g) => g.label).join('; '),
+          ),
+          onTap: () => go(MySoundsScreen(profile: deps.profile)),
         ),
-      Expanded(child: HistoryView(store: deps.history)),
-    ]);
+        ListTile(
+          leading: const Icon(Icons.fact_check_outlined),
+          title: const Text('Тест Яндекса'),
+          onTap: () =>
+              go(YandexTestScreen(profile: deps.profile, clock: widget.clock)),
+        ),
+      ],
+    );
   }
 
   @override
@@ -177,14 +252,19 @@ class _HomeShellState extends State<HomeShell> {
       ],
     );
     return Scaffold(
-      appBar: AppBar(title: Text(_tab == 0 ? 'Сегодня' : 'Прогресс')),
-      body: _tab == 0 ? today : _progress(deps),
+      appBar: AppBar(title: Text(const ['Сегодня', 'Прогресс', 'Ещё'][_tab])),
+      body: switch (_tab) {
+        0 => today,
+        1 => _progress(deps),
+        _ => _more(deps),
+      },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.today), label: 'Сегодня'),
           NavigationDestination(icon: Icon(Icons.history), label: 'Прогресс'),
+          NavigationDestination(icon: Icon(Icons.more_horiz), label: 'Ещё'),
         ],
       ),
     );

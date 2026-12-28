@@ -1,6 +1,60 @@
+import 'dart:math';
+
 enum Block { breath, voice, diction, speech }
 
 enum Variant { full, short, silent }
+
+enum SoundGroup {
+  sibilant('Свистящие: С, З, Ц'),
+  hushing('Шипящие: Ш, Ж, Ч, Щ'),
+  r('Р и Рь'),
+  l('Л и Ль'),
+  velar('К, Г, Х'),
+  clusters('Скопления согласных');
+
+  const SoundGroup(this.label);
+  final String label;
+}
+
+class Drill {
+  const Drill(this.text, this.group);
+
+  factory Drill.fromJson(Map<String, dynamic> j) {
+    final g = j['group'] as String?;
+    return Drill(
+      j['text'] as String,
+      g == null ? null : SoundGroup.values.byName(g),
+    );
+  }
+
+  final String text;
+
+  /// Null means general material, not targeted at one group.
+  final SoundGroup? group;
+}
+
+/// FR-5.2: ~60% of drills from the user's groups, the rest general/other.
+/// Falls back to whatever is available when one pool is short.
+List<Drill> selectDrills(
+  List<Drill> all,
+  Set<SoundGroup> mine,
+  int count,
+  Random rnd,
+) {
+  final targeted =
+      all.where((d) => d.group != null && mine.contains(d.group)).toList()
+        ..shuffle(rnd);
+  final other =
+      all.where((d) => d.group == null || !mine.contains(d.group)).toList()
+        ..shuffle(rnd);
+  final wantTargeted = mine.isEmpty ? 0 : (count * 0.6).round();
+  final result = <Drill>[...targeted.take(wantTargeted)];
+  result.addAll(other.take(count - result.length));
+  if (result.length < count) {
+    result.addAll(targeted.skip(wantTargeted).take(count - result.length));
+  }
+  return result..shuffle(rnd);
+}
 
 class Exercise {
   const Exercise({
@@ -18,18 +72,18 @@ class Exercise {
   });
 
   factory Exercise.fromJson(Map<String, dynamic> j) => Exercise(
-        id: j['id'] as String,
-        block: Block.values.byName(j['block'] as String),
-        title: j['title'] as String,
-        durationSec: j['durationSec'] as int,
-        steps: (j['steps'] as List).cast<String>(),
-        feel: j['feel'] as String,
-        commonMistake: j['commonMistake'] as String,
-        stopWhen: j['stopWhen'] as String,
-        evidence: j['evidence'] as String,
-        silent: j['silent'] as bool,
-        silentAlternative: j['silentAlternative'] as String?,
-      );
+    id: j['id'] as String,
+    block: Block.values.byName(j['block'] as String),
+    title: j['title'] as String,
+    durationSec: j['durationSec'] as int,
+    steps: (j['steps'] as List).cast<String>(),
+    feel: j['feel'] as String,
+    commonMistake: j['commonMistake'] as String,
+    stopWhen: j['stopWhen'] as String,
+    evidence: j['evidence'] as String,
+    silent: j['silent'] as bool,
+    silentAlternative: j['silentAlternative'] as String?,
+  );
 
   final String id;
   final Block block;
@@ -46,21 +100,34 @@ class Exercise {
   final String? silentAlternative;
 
   Exercise withDuration(int sec) => Exercise(
-        id: id, block: block, title: title, durationSec: sec, steps: steps, feel: feel,
-        commonMistake: commonMistake, stopWhen: stopWhen, evidence: evidence,
-        silent: silent, silentAlternative: silentAlternative,
-      );
+    id: id,
+    block: block,
+    title: title,
+    durationSec: sec,
+    steps: steps,
+    feel: feel,
+    commonMistake: commonMistake,
+    stopWhen: stopWhen,
+    evidence: evidence,
+    silent: silent,
+    silentAlternative: silentAlternative,
+  );
 }
 
 class Lesson {
-  const Lesson({required this.id, required this.title, required this.full, required this.short});
+  const Lesson({
+    required this.id,
+    required this.title,
+    required this.full,
+    required this.short,
+  });
 
   factory Lesson.fromJson(Map<String, dynamic> j) => Lesson(
-        id: j['id'] as int,
-        title: j['title'] as String,
-        full: (j['full'] as List).cast<String>(),
-        short: (j['short'] as List).cast<String>(),
-      );
+    id: j['id'] as int,
+    title: j['title'] as String,
+    full: (j['full'] as List).cast<String>(),
+    short: (j['short'] as List).cast<String>(),
+  );
 
   final int id;
   final String title;
@@ -72,8 +139,11 @@ class Lesson {
 const shortExerciseSec = 60;
 
 class Course {
-  Course({required List<Exercise> exercises, required this.lessons})
-      : exercises = {for (final e in exercises) e.id: e};
+  Course({
+    required List<Exercise> exercises,
+    required this.lessons,
+    this.drills = const [],
+  }) : exercises = {for (final e in exercises) e.id: e};
 
   factory Course.fromJson(Map<String, dynamic> j) {
     final course = Course(
@@ -83,6 +153,9 @@ class Course {
       lessons: (j['lessons'] as List)
           .map((e) => Lesson.fromJson(e as Map<String, dynamic>))
           .toList(),
+      drills: ((j['drills'] as List?) ?? const [])
+          .map((e) => Drill.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
     course._validate();
     return course;
@@ -90,12 +163,15 @@ class Course {
 
   final Map<String, Exercise> exercises;
   final List<Lesson> lessons;
+  final List<Drill> drills;
 
   void _validate() {
     for (final l in lessons) {
       for (final id in [...l.full, ...l.short]) {
         if (!exercises.containsKey(id)) {
-          throw FormatException('Lesson ${l.id} references unknown exercise $id');
+          throw FormatException(
+            'Lesson ${l.id} references unknown exercise $id',
+          );
         }
       }
     }
@@ -115,7 +191,9 @@ class Course {
     final result = <Exercise>[];
     for (final id in ids) {
       var e = exercises[id]!;
-      if (variant == Variant.silent && !e.silent) e = exercises[e.silentAlternative]!;
+      if (variant == Variant.silent && !e.silent) {
+        e = exercises[e.silentAlternative]!;
+      }
       if (variant == Variant.short) e = e.withDuration(shortExerciseSec);
       if (result.isEmpty || result.last.id != e.id) result.add(e);
     }

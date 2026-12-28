@@ -1,7 +1,8 @@
 /// Wall-clock based countdown: survives screen lock and app suspension
 /// because remaining time is derived from timestamps, not tick counts.
 class ExerciseTimer {
-  ExerciseTimer(this.total, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  ExerciseTimer(this.total, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final Duration total;
   final DateTime Function() _clock;
@@ -13,7 +14,9 @@ class ExerciseTimer {
 
   Duration get elapsed {
     final since = _runningSince;
-    final e = since == null ? _accumulated : _accumulated + _clock().difference(since);
+    final e = since == null
+        ? _accumulated
+        : _accumulated + _clock().difference(since);
     return e > total ? total : e;
   }
 

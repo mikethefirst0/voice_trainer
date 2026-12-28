@@ -26,13 +26,18 @@ class DeviceVoiceIO implements VoiceIO {
   final _player = AudioPlayer();
 
   @override
-  Future<bool> hasPermission({required bool request}) => _recorder.hasPermission(request: request);
+  Future<bool> hasPermission({required bool request}) =>
+      _recorder.hasPermission(request: request);
 
   @override
   Future<void> startRecording(String path) async {
     await File(path).parent.create(recursive: true);
     await _recorder.start(
-      const RecordConfig(encoder: AudioEncoder.aacLc, sampleRate: 44100, numChannels: 1),
+      const RecordConfig(
+        encoder: AudioEncoder.aacLc,
+        sampleRate: 44100,
+        numChannels: 1,
+      ),
       path: path,
     );
   }

@@ -1,0 +1,119 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:voice_trainer/content/models.dart';
+import 'package:voice_trainer/session/profile_store.dart';
+import 'package:voice_trainer/ui/sounds_screens.dart';
+
+Course _course() => Course.fromJson(
+      jsonDecode(File('assets/course/course.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+
+void main() {
+  group('selectDrills', () {
+    final drills = _course().drills;
+
+    test('every group has at least 3 drills, plus general material', () {
+      for (final g in SoundGroup.values) {
+        expect(drills.where((d) => d.group == g).length, greaterThanOrEqualTo(3));
+      }
+      expect(drills.where((d) => d.group == null), isNotEmpty);
+    });
+
+    test('60% targeted when groups are selected', () {
+      for (var seed = 0; seed < 20; seed++) {
+        final r = selectDrills(drills, {SoundGroup.r}, 5, Random(seed));
+        expect(r.length, 5);
+        expect(r.where((d) => d.group == SoundGroup.r).length, 3);
+        expect(r.toSet().length, 5, reason: 'no duplicates');
+      }
+    });
+
+    test('no selection gives general mix', () {
+      final r = selectDrills(drills, {}, 4, Random(1));
+      expect(r.length, 4);
+    });
+
+    test('tops up from targeted when other pool is short', () {
+      final few = [
+        const Drill('a', SoundGroup.r),
+        const Drill('b', SoundGroup.r),
+        const Drill('c', SoundGroup.r),
+        const Drill('d', null),
+      ];
+      final r = selectDrills(few, {SoundGroup.r}, 4, Random(1));
+      expect(r.length, 4);
+    });
+  });
+
+  group('ProfileStore', () {
+    test('saves and reloads sounds and yandex result', () async {
+      final dir = await Directory.systemTemp.createTemp('zv');
+      final a = ProfileStore(dir);
+      await a.setMySounds({SoundGroup.l});
+      await a.saveYandex(
+        YandexResult(DateTime(2026, 12, 28), {SoundGroup.r}),
+        addToMine: true,
+      );
+      final b = ProfileStore(dir);
+      await b.load();
+      expect(b.mySounds, {SoundGroup.l, SoundGroup.r});
+      expect(b.yandex!.difficult, {SoundGroup.r});
+      await b.clear();
+      expect(File('${dir.path}/profile.json').existsSync(), isFalse);
+      await dir.delete(recursive: true);
+    });
+
+    test('unknown group from newer version is ignored', () async {
+      final dir = await Directory.systemTemp.createTemp('zv');
+      File('${dir.path}/profile.json').writeAsStringSync('{"mySounds":["zzz"]}');
+      final s = ProfileStore(dir);
+      await s.load();
+      expect(s.mySounds, isEmpty);
+      await dir.delete(recursive: true);
+    });
+  });
+
+  testWidgets('yandex entry asks before adding to my sounds', (tester) async {
+    final p = ProfileStore(null);
+    Uri? opened;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (ctx) => TextButton(
+            onPressed: () => Navigator.push(
+              ctx,
+              MaterialPageRoute<void>(
+                builder: (_) => YandexTestScreen(
+                  profile: p,
+                  openUrl: (u) async {
+                    opened = u;
+                    return true;
+                  },
+                ),
+              ),
+            ),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Открыть тест'));
+    expect(opened, yandexTestUrl);
+    await tester.tap(find.text(SoundGroup.hushing.label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Сохранить результат'));
+    await tester.pumpAndSettle();
+    expect(find.text('Добавить в «Мои звуки»?'), findsOneWidget);
+    await tester.tap(find.text('Нет'));
+    await tester.pumpAndSettle();
+    expect(p.yandex!.difficult, {SoundGroup.hushing});
+    expect(p.mySounds, isEmpty);
+  });
+}

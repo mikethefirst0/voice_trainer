@@ -32,7 +32,8 @@ class HistoryView extends StatelessWidget {
       itemBuilder: (_, i) {
         final r = items[i];
         final d = r.date;
-        final date = '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+        final date =
+            '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
         return ListTile(
           title: Text('Занятие ${r.lessonId} · ${label(r)}'),
           subtitle: Text(date),

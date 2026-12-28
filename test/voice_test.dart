@@ -49,8 +49,10 @@ class FakeVoice implements VoiceIO {
 }
 
 Widget _host(FakeVoice v) => MaterialApp(
-      home: Scaffold(body: RecordPanel(voice: v, pathFor: (_) => 'x.m4a')),
-    );
+  home: Scaffold(
+    body: RecordPanel(voice: v, pathFor: (_) => 'x.m4a'),
+  ),
+);
 
 void main() {
   testWidgets('explains before asking, then records and plays', (tester) async {
@@ -93,7 +95,9 @@ void main() {
   });
 
   test('RecordingStore lists newest first, deletes, wipes', () async {
-    final dir = Directory('${(await Directory.systemTemp.createTemp('zv')).path}/recordings');
+    final dir = Directory(
+      '${(await Directory.systemTemp.createTemp('zv')).path}/recordings',
+    );
     final s = RecordingStore(dir);
     await dir.create();
     final a = File(s.newPath(DateTime(2026, 12, 1)))..writeAsStringSync('a');

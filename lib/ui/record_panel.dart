@@ -8,7 +8,12 @@ enum _State { idle, recording, recorded, denied }
 
 /// Record -> listen panel used in the speech block (FR-4.1, FR-4.2).
 class RecordPanel extends StatefulWidget {
-  const RecordPanel({super.key, required this.voice, required this.pathFor, this.clock = DateTime.now});
+  const RecordPanel({
+    super.key,
+    required this.voice,
+    required this.pathFor,
+    this.clock = DateTime.now,
+  });
 
   final VoiceIO voice;
   final String Function(DateTime now) pathFor;
@@ -42,11 +47,19 @@ class _RecordPanelState extends State<RecordPanel> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Нужен микрофон'),
-        content: const Text('Запись нужна, чтобы вы услышали себя со стороны. '
-            'Она хранится только на этом телефоне и никуда не отправляется.'),
+        content: const Text(
+          'Запись нужна, чтобы вы услышали себя со стороны. '
+          'Она хранится только на этом телефоне и никуда не отправляется.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Не сейчас')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Разрешить')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Не сейчас'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Разрешить'),
+          ),
         ],
       ),
     );
@@ -99,16 +112,22 @@ class _RecordPanelState extends State<RecordPanel> {
             Text('Запись', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             switch (_state) {
-              _State.recording => Column(children: [
-                  LinearProgressIndicator(value: _level, semanticsLabel: 'Громкость'),
+              _State.recording => Column(
+                children: [
+                  LinearProgressIndicator(
+                    value: _level,
+                    semanticsLabel: 'Громкость',
+                  ),
                   const SizedBox(height: 8),
                   FilledButton.icon(
                     onPressed: _stop,
                     icon: const Icon(Icons.stop),
                     label: const Text('Остановить запись'),
                   ),
-                ]),
-              _State.recorded => Row(children: [
+                ],
+              ),
+              _State.recorded => Row(
+                children: [
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => widget.voice.play(_path!),
@@ -124,17 +143,25 @@ class _RecordPanelState extends State<RecordPanel> {
                       label: const Text('Ещё раз'),
                     ),
                   ),
-                ]),
-              _State.denied => Column(children: [
-                  const Text('Без микрофона запись недоступна. Разрешение можно дать '
-                      'в настройках телефона. Упражнение можно делать и без записи.'),
-                  TextButton(onPressed: _start, child: const Text('Попробовать снова')),
-                ]),
+                ],
+              ),
+              _State.denied => Column(
+                children: [
+                  const Text(
+                    'Без микрофона запись недоступна. Разрешение можно дать '
+                    'в настройках телефона. Упражнение можно делать и без записи.',
+                  ),
+                  TextButton(
+                    onPressed: _start,
+                    child: const Text('Попробовать снова'),
+                  ),
+                ],
+              ),
               _State.idle => FilledButton.icon(
-                  onPressed: _start,
-                  icon: const Icon(Icons.mic),
-                  label: const Text('Записать (до 2 минут)'),
-                ),
+                onPressed: _start,
+                icon: const Icon(Icons.mic),
+                label: const Text('Записать (до 2 минут)'),
+              ),
             },
           ],
         ),

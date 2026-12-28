@@ -30,8 +30,10 @@ class ExerciseScreen extends StatefulWidget {
 }
 
 class _ExerciseScreenState extends State<ExerciseScreen> {
-  late final ExerciseTimer _timer =
-      ExerciseTimer(Duration(seconds: widget.exercise.durationSec), clock: widget.clock);
+  late final ExerciseTimer _timer = ExerciseTimer(
+    Duration(seconds: widget.exercise.durationSec),
+    clock: widget.clock,
+  );
   Timer? _ticker;
 
   @override
@@ -48,7 +50,8 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     super.dispose();
   }
 
-  void _toggle() => setState(() => _timer.isRunning ? _timer.pause() : _timer.start());
+  void _toggle() =>
+      setState(() => _timer.isRunning ? _timer.pause() : _timer.start());
 
   String _fmt(Duration d) =>
       '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
@@ -68,19 +71,37 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
           for (var i = 0; i < e.steps.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text('${i + 1}. ${e.steps[i]}', style: theme.textTheme.bodyLarge),
+              child: Text(
+                '${i + 1}. ${e.steps[i]}',
+                style: theme.textTheme.bodyLarge,
+              ),
             ),
           const SizedBox(height: 8),
-          _Note(icon: Icons.touch_app_outlined, title: 'Что чувствовать', text: e.feel),
-          _Note(icon: Icons.error_outline, title: 'Частая ошибка', text: e.commonMistake),
-          _Note(icon: Icons.front_hand_outlined, title: 'Когда остановиться', text: e.stopWhen),
+          _Note(
+            icon: Icons.touch_app_outlined,
+            title: 'Что чувствовать',
+            text: e.feel,
+          ),
+          _Note(
+            icon: Icons.error_outline,
+            title: 'Частая ошибка',
+            text: e.commonMistake,
+          ),
+          _Note(
+            icon: Icons.front_hand_outlined,
+            title: 'Когда остановиться',
+            text: e.stopWhen,
+          ),
           const SizedBox(height: 16),
           Center(
             child: Semantics(
               liveRegion: true,
               label: 'Осталось ${_fmt(_timer.remaining)}',
               child: ExcludeSemantics(
-                child: Text(_fmt(_timer.remaining), style: theme.textTheme.displayMedium),
+                child: Text(
+                  _fmt(_timer.remaining),
+                  style: theme.textTheme.displayMedium,
+                ),
               ),
             ),
           ),
@@ -91,7 +112,10 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
               icon: Icon(_timer.isRunning ? Icons.pause : Icons.play_arrow),
               label: Text(_timer.isRunning ? 'Пауза' : 'Старт'),
             ),
-          if (widget.extra != null) ...[const SizedBox(height: 8), widget.extra!],
+          if (widget.extra != null) ...[
+            const SizedBox(height: 8),
+            widget.extra!,
+          ],
           const SizedBox(height: 8),
           FilledButton(
             onPressed: () => Navigator.pop(context, ExerciseOutcome.done),
@@ -125,10 +149,10 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: ListTile(
-          leading: Icon(icon),
-          title: Text(title),
-          subtitle: Text(text),
-        ),
-      );
+    child: ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(text),
+    ),
+  );
 }

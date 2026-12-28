@@ -16,13 +16,13 @@ class SessionRecord {
   });
 
   factory SessionRecord.fromJson(Map<String, dynamic> j) => SessionRecord(
-        date: DateTime.parse(j['date'] as String),
-        lessonId: j['lessonId'] as int,
-        variant: Variant.values.byName(j['variant'] as String),
-        status: SessionStatus.values.byName(j['status'] as String),
-        soreThroat: j['soreThroat'] as bool,
-        hoarse: j['hoarse'] as bool,
-      );
+    date: DateTime.parse(j['date'] as String),
+    lessonId: j['lessonId'] as int,
+    variant: Variant.values.byName(j['variant'] as String),
+    status: SessionStatus.values.byName(j['status'] as String),
+    soreThroat: j['soreThroat'] as bool,
+    hoarse: j['hoarse'] as bool,
+  );
 
   final DateTime date;
   final int lessonId;
@@ -32,13 +32,13 @@ class SessionRecord {
   final bool hoarse;
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'lessonId': lessonId,
-        'variant': variant.name,
-        'status': status.name,
-        'soreThroat': soreThroat,
-        'hoarse': hoarse,
-      };
+    'date': date.toIso8601String(),
+    'lessonId': lessonId,
+    'variant': variant.name,
+    'status': status.name,
+    'soreThroat': soreThroat,
+    'hoarse': hoarse,
+  };
 }
 
 /// Local JSON storage. Decision: JSON file instead of drift for MVP
@@ -51,7 +51,9 @@ class HistoryStore {
   final Directory? dir;
   final List<SessionRecord> _records = [];
 
-  File? get _file => dir == null ? null : File('${dir!.path}${Platform.pathSeparator}history.json');
+  File? get _file => dir == null
+      ? null
+      : File('${dir!.path}${Platform.pathSeparator}history.json');
 
   List<SessionRecord> get records => List.unmodifiable(_records);
 
@@ -61,8 +63,11 @@ class HistoryStore {
     if (file == null || !await file.exists()) return;
     try {
       final j = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-      _records.addAll((j['sessions'] as List)
-          .map((e) => SessionRecord.fromJson(e as Map<String, dynamic>)));
+      _records.addAll(
+        (j['sessions'] as List).map(
+          (e) => SessionRecord.fromJson(e as Map<String, dynamic>),
+        ),
+      );
     } on FormatException {
       // Corrupt file: keep a copy for diagnostics, start empty.
       await file.rename('${file.path}.corrupt');
@@ -85,10 +90,12 @@ class HistoryStore {
     if (file == null) return;
     await dir!.create(recursive: true);
     final tmp = File('${file.path}.tmp');
-    await tmp.writeAsString(jsonEncode({
-      'schemaVersion': schemaVersion,
-      'sessions': _records.map((r) => r.toJson()).toList(),
-    }));
+    await tmp.writeAsString(
+      jsonEncode({
+        'schemaVersion': schemaVersion,
+        'sessions': _records.map((r) => r.toJson()).toList(),
+      }),
+    );
     await tmp.rename(file.path);
   }
 
@@ -103,9 +110,15 @@ class HistoryStore {
 
   /// Completed or partially done sessions in the ISO week containing [now].
   int sessionsThisWeek(DateTime now) {
-    final start = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
+    final start = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: now.weekday - 1));
     return _records
-        .where((r) => r.status != SessionStatus.abandoned && !r.date.isBefore(start))
+        .where(
+          (r) => r.status != SessionStatus.abandoned && !r.date.isBefore(start),
+        )
         .map((r) => DateTime(r.date.year, r.date.month, r.date.day))
         .toSet()
         .length;

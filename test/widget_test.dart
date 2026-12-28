@@ -10,7 +10,9 @@ import 'package:voice_trainer/session/history_store.dart';
 import 'package:voice_trainer/ui/exercise_screen.dart';
 
 Course _course() => Course.fromJson(
-    jsonDecode(File('assets/course/course.json').readAsStringSync()) as Map<String, dynamic>);
+  jsonDecode(File('assets/course/course.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
 
 void main() {
   group('Course', () {
@@ -21,32 +23,47 @@ void main() {
 
     test('full lesson is about 10 minutes', () {
       final c = _course();
-      final total = c.plan(c.lessons.first, Variant.full).fold<int>(0, (s, e) => s + e.durationSec);
+      final total = c
+          .plan(c.lessons.first, Variant.full)
+          .fold<int>(0, (s, e) => s + e.durationSec);
       expect(total, inInclusiveRange(540, 660));
     });
 
     test('short lesson is 3 minutes', () {
       final c = _course();
-      final total = c.plan(c.lessons.first, Variant.short).fold<int>(0, (s, e) => s + e.durationSec);
+      final total = c
+          .plan(c.lessons.first, Variant.short)
+          .fold<int>(0, (s, e) => s + e.durationSec);
       expect(total, 180);
     });
 
-    test('silent variant has only silent exercises and no adjacent repeats', () {
-      final c = _course();
-      final plan = c.plan(c.lessons.first, Variant.silent);
-      expect(plan.every((e) => e.silent), isTrue);
-      for (var i = 1; i < plan.length; i++) {
-        expect(plan[i].id, isNot(plan[i - 1].id));
-      }
-    });
+    test(
+      'silent variant has only silent exercises and no adjacent repeats',
+      () {
+        final c = _course();
+        final plan = c.plan(c.lessons.first, Variant.silent);
+        expect(plan.every((e) => e.silent), isTrue);
+        for (var i = 1; i < plan.length; i++) {
+          expect(plan[i].id, isNot(plan[i - 1].id));
+        }
+      },
+    );
 
     test('rejects voiced exercise without silent alternative', () {
       final bad = {
         'exercises': [
           {
-            'id': 'v', 'block': 'voice', 'title': 't', 'durationSec': 1, 'steps': <String>[],
-            'feel': '', 'commonMistake': '', 'stopWhen': '', 'evidence': 'C', 'silent': false,
-          }
+            'id': 'v',
+            'block': 'voice',
+            'title': 't',
+            'durationSec': 1,
+            'steps': <String>[],
+            'feel': '',
+            'commonMistake': '',
+            'stopWhen': '',
+            'evidence': 'C',
+            'silent': false,
+          },
         ],
         'lessons': <Object>[],
       };
@@ -57,7 +74,8 @@ void main() {
   group('ExerciseTimer', () {
     test('counts wall-clock time, pauses, and clamps at total', () {
       var now = DateTime(2026);
-      final t = ExerciseTimer(const Duration(seconds: 60), clock: () => now)..start();
+      final t = ExerciseTimer(const Duration(seconds: 60), clock: () => now)
+        ..start();
       now = now.add(const Duration(seconds: 20));
       expect(t.remaining, const Duration(seconds: 40));
       t.pause();
@@ -92,7 +110,9 @@ void main() {
   });
 
   testWidgets('hoarse voice offers silent session', (tester) async {
-    await tester.pumpWidget(ZvuchiApp(deps: AppDeps(_course(), HistoryStore(null))));
+    await tester.pumpWidget(
+      ZvuchiApp(deps: AppDeps(_course(), HistoryStore(null))),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Коротко, 3 минуты'));
     await tester.pumpAndSettle();
@@ -105,8 +125,19 @@ void main() {
   });
 
   group('HistoryStore', () {
-    SessionRecord rec(DateTime d, {SessionStatus s = SessionStatus.done, bool hoarse = false, int lesson = 1}) =>
-        SessionRecord(date: d, lessonId: lesson, variant: Variant.full, status: s, soreThroat: false, hoarse: hoarse);
+    SessionRecord rec(
+      DateTime d, {
+      SessionStatus s = SessionStatus.done,
+      bool hoarse = false,
+      int lesson = 1,
+    }) => SessionRecord(
+      date: d,
+      lessonId: lesson,
+      variant: Variant.full,
+      status: s,
+      soreThroat: false,
+      hoarse: hoarse,
+    );
 
     test('persists to disk atomically and reloads', () async {
       final dir = await Directory.systemTemp.createTemp('zvuchi');

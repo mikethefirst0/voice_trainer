@@ -5,7 +5,11 @@ import '../session/history_store.dart';
 import 'exercise_screen.dart';
 
 class HealthCheckResult {
-  const HealthCheckResult({this.variant, required this.sore, required this.hoarse});
+  const HealthCheckResult({
+    this.variant,
+    required this.sore,
+    required this.hoarse,
+  });
 
   /// Null means the user chose to rest today.
   final Variant? variant;
@@ -30,13 +34,13 @@ Future<SessionRecord?> runSession(
   if (check == null) return null;
 
   SessionRecord record(Variant v, SessionStatus s) => SessionRecord(
-        date: clock(),
-        lessonId: lesson.id,
-        variant: v,
-        status: s,
-        soreThroat: check.sore,
-        hoarse: check.hoarse,
-      );
+    date: clock(),
+    lessonId: lesson.id,
+    variant: v,
+    status: s,
+    soreThroat: check.sore,
+    hoarse: check.hoarse,
+  );
 
   final variant = check.variant;
   if (variant == null) return record(Variant.silent, SessionStatus.abandoned);
@@ -97,19 +101,36 @@ class _HealthCheckScreenState extends State<HealthCheckScreen> {
           const SizedBox(height: 16),
           if (!problem)
             FilledButton(
-              onPressed: () => Navigator.pop(context, HealthCheckResult(variant: widget.requested, sore: false, hoarse: false)),
+              onPressed: () => Navigator.pop(
+                context,
+                HealthCheckResult(
+                  variant: widget.requested,
+                  sore: false,
+                  hoarse: false,
+                ),
+              ),
               child: const Text('Всё хорошо, начать'),
             )
           else ...[
             const Text('Сегодня голос лучше поберечь.'),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: () => Navigator.pop(context, HealthCheckResult(variant: Variant.silent, sore: _sore, hoarse: _hoarse)),
+              onPressed: () => Navigator.pop(
+                context,
+                HealthCheckResult(
+                  variant: Variant.silent,
+                  sore: _sore,
+                  hoarse: _hoarse,
+                ),
+              ),
               child: const Text('Занятие без голоса'),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: () => Navigator.pop(context, HealthCheckResult(sore: _sore, hoarse: _hoarse)),
+              onPressed: () => Navigator.pop(
+                context,
+                HealthCheckResult(sore: _sore, hoarse: _hoarse),
+              ),
               child: const Text('Отдохнуть сегодня'),
             ),
           ],
@@ -124,18 +145,21 @@ class StopScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Message(
-        title: 'Занятие остановлено',
-        text: 'Отдохните и не напрягайте голос. Если хрипота держится дольше 3 недель, '
-            'больно говорить или глотать, трудно дышать — обратитесь к врачу.',
-      );
+    title: 'Занятие остановлено',
+    text:
+        'Отдохните и не напрягайте голос. Если хрипота держится дольше 3 недель, '
+        'больно говорить или глотать, трудно дышать — обратитесь к врачу.',
+  );
 }
 
 class DoneScreen extends StatelessWidget {
   const DoneScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const _Message(title: 'Занятие пройдено', text: 'Хорошая работа. До завтра.');
+  Widget build(BuildContext context) => const _Message(
+    title: 'Занятие пройдено',
+    text: 'Хорошая работа. До завтра.',
+  );
 }
 
 class _Message extends StatelessWidget {
@@ -146,17 +170,20 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title), automaticallyImplyLeading: false),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(text, style: Theme.of(context).textTheme.bodyLarge),
-              const SizedBox(height: 24),
-              FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Готово')),
-            ],
+    appBar: AppBar(title: Text(title), automaticallyImplyLeading: false),
+    body: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(text, style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Готово'),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
