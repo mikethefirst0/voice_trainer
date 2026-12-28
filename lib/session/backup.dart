@@ -20,7 +20,12 @@ class BackupException implements Exception {
 class Backup {
   static const app = 'zvuchi';
   static const version = 1;
-  static const _dataFiles = ['history.json', 'profile.json', 'tests.json'];
+  static const _dataFiles = [
+    'history.json',
+    'profile.json',
+    'tests.json',
+    'favorites.json',
+  ];
   static final _recName = RegExp(r'^recordings/(rec|imp)_[0-9T\-]+\.m4a$');
 
   static Future<Uint8List> create(

@@ -41,6 +41,7 @@ List<Exercise> filterExercises(
 class _CatalogViewState extends State<CatalogView> {
   final _search = TextEditingController();
   Category? _cat;
+  bool _favOnly = false;
 
   @override
   void dispose() {
@@ -51,7 +52,12 @@ class _CatalogViewState extends State<CatalogView> {
   @override
   Widget build(BuildContext context) {
     final all = widget.deps.course.exercises.values;
-    final items = filterExercises(all, _search.text, _cat);
+    final fav = widget.deps.favorites;
+    final items = filterExercises(
+      all,
+      _search.text,
+      _cat,
+    ).where((e) => !_favOnly || fav.contains(e.id)).toList();
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
@@ -74,6 +80,12 @@ class _CatalogViewState extends State<CatalogView> {
             child: Row(
               spacing: 8,
               children: [
+                FilterChip(
+                  avatar: const Icon(Icons.star, size: 18),
+                  label: Text('Избранное · ${fav.ids.length}'),
+                  selected: _favOnly,
+                  onSelected: (v) => setState(() => _favOnly = v),
+                ),
                 ChoiceChip(
                   label: Text('Все · ${all.length}'),
                   selected: _cat == null,
@@ -91,9 +103,15 @@ class _CatalogViewState extends State<CatalogView> {
           ),
         ),
         if (items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(32),
-            child: Center(child: Text('Ничего не нашлось')),
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: Center(
+              child: Text(
+                _favOnly && fav.ids.isEmpty
+                    ? 'Отмечайте упражнения звёздочкой'
+                    : 'Ничего не нашлось',
+              ),
+            ),
           ),
         for (final e in items)
           ListTile(
@@ -102,9 +120,26 @@ class _CatalogViewState extends State<CatalogView> {
               '${e.category.label} · ${_dur(e.durationSec)}'
               '${e.silent ? ' · без голоса' : ''}',
             ),
-            trailing: Tooltip(
-              message: 'Уровень доказательности ${e.evidence}',
-              child: CircleAvatar(radius: 14, child: Text(e.evidence)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Tooltip(
+                  message: 'Уровень доказательности ${e.evidence}',
+                  child: CircleAvatar(radius: 14, child: Text(e.evidence)),
+                ),
+                IconButton(
+                  tooltip: fav.contains(e.id)
+                      ? 'Убрать из избранного'
+                      : 'В избранное',
+                  isSelected: fav.contains(e.id),
+                  icon: const Icon(Icons.star_border),
+                  selectedIcon: const Icon(Icons.star),
+                  onPressed: () async {
+                    await fav.toggle(e.id);
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
             ),
             onTap: () => runSingle(context, widget.deps, e, widget.clock),
           ),
