@@ -171,19 +171,16 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(title), automaticallyImplyLeading: false),
-    body: Padding(
+    body: ListView(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(text, style: Theme.of(context).textTheme.bodyLarge),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Готово'),
-          ),
-        ],
-      ),
+      children: [
+        Text(text, style: Theme.of(context).textTheme.bodyLarge),
+        const SizedBox(height: 24),
+        FilledButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Готово'),
+        ),
+      ],
     ),
   );
 }

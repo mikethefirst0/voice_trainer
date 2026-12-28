@@ -26,13 +26,20 @@ void main() {
   });
 
   for (final seed in [1, 2]) {
-    testWidgets('blind until chosen, then reveals (seed $seed)', (tester) async {
+    testWidgets('blind until chosen, then reveals (seed $seed)', (
+      tester,
+    ) async {
       final before = _rec(DateTime(2026, 12, 1));
       final after = _rec(DateTime(2026, 12, 29));
       final v = FakeVoice();
       await tester.pumpWidget(
         MaterialApp(
-          home: CompareScreen(before: before, after: after, voice: v, random: Random(seed)),
+          home: CompareScreen(
+            before: before,
+            after: after,
+            voice: v,
+            random: Random(seed),
+          ),
         ),
       );
       expect(find.textContaining('Было ('), findsNothing);

@@ -11,6 +11,7 @@ class FakeVoice implements VoiceIO {
 
   bool granted;
   bool grantOnRequest;
+  bool failStart = false;
   int requests = 0;
   String? recordingPath;
   final played = <String>[];
@@ -26,7 +27,10 @@ class FakeVoice implements VoiceIO {
   }
 
   @override
-  Future<void> startRecording(String path) async => recordingPath = path;
+  Future<void> startRecording(String path) async {
+    if (failStart) throw Exception('busy');
+    recordingPath = path;
+  }
 
   @override
   Future<String?> stopRecording() async {
@@ -92,6 +96,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(v.recordingPath, isNull);
     expect(find.text('Послушать'), findsOneWidget);
+  });
+
+  testWidgets('start failure shows message, panel stays usable', (
+    tester,
+  ) async {
+    final v = FakeVoice(granted: true)..failStart = true;
+    await tester.pumpWidget(_host(v));
+    await tester.tap(find.text('Записать (до 2 минут)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Микрофон может быть занят'), findsOneWidget);
+    expect(find.text('Записать (до 2 минут)'), findsOneWidget);
   });
 
   test('RecordingStore lists newest first, deletes, wipes', () async {

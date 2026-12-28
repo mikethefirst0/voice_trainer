@@ -204,6 +204,21 @@ void main() {
       await dir.delete(recursive: true);
     });
 
+    test('unknown enum / wrong types are set aside, not fatal', () async {
+      final dir = await Directory.systemTemp.createTemp('zvuchi');
+      File('${dir.path}/history.json').writeAsStringSync(
+        '{"sessions":[{"date":"2026-01-01","lessonId":1,"variant":"future","status":"done","soreThroat":false,"hoarse":false}]}',
+      );
+      final s = HistoryStore(dir);
+      await s.load();
+      expect(s.records, isEmpty);
+      expect(File('${dir.path}/history.json.corrupt').existsSync(), isTrue);
+      File('${dir.path}/history.json').writeAsStringSync('{"sessions":5}');
+      await s.load();
+      expect(s.records, isEmpty);
+      await dir.delete(recursive: true);
+    });
+
     test('next lesson advances only on done and clamps', () async {
       final s = HistoryStore(null);
       expect(s.nextLessonIndex(3), 0);

@@ -99,6 +99,25 @@
 - `lib/ui/compare_screen.dart`: comparisonPair = earliest vs latest recording if 27+ days apart (all speech recordings use the same passage); random A/B, reveal after choice. Locked hint in recordings list otherwise.
 - Tests 43/43.
 
+## Stage 10 (autopilot): audit
+
+- Fixed: HistoryStore/ProfileStore crashed app on unknown enum or wrong types (e.g. after downgrade). Now any load error sets file aside as .corrupt.
+- Fixed: StopScreen/DoneScreen overflowed at 200% font (Column -> ListView).
+- Fixed: unhandled exception when recording start fails (mic busy) -> snackbar.
+- `test/a11y_test.dart`: 13 screens at 360x780, textScaler 2.0, no overflow.
+- Tests 58/58. Debug arm64 APK builds: `build/app/outputs/flutter-apk/app-debug.apk`.
+
+## MVP status
+
+All Must items from product brief implemented. Not done: Should items (PDF import - needs real report; plank exercise; 60 s improv topic), material_ui migration (18 deprecation infos), release signing, real-device test.
+
+## Open for user
+
+- Install debug APK on phone and run lesson 1 (mic permission, recording, reminder at real time).
+- Real Yandex PDF for import.
+- Expert review of course.json texts, especially self-written drills for Й and Ф/В.
+- Push/repo creation: not done, needs explicit confirmation.
+
 ## Next step
 
-Stage 10: audit pass (/audit) over lib/, fix findings; accessibility check (200% font); release-ready debug APK. Then MVP feature-complete except PDF import (needs real Yandex report).
+Real-device smoke test of debug APK; then Should items.

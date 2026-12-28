@@ -53,12 +53,14 @@ class ProfileStore {
           _groups(y['difficult']),
         );
       }
-    } on FormatException {
-      await file.rename('${file.path}.corrupt');
-    } on ArgumentError {
-      // Unknown enum name from a newer version: ignore the profile.
+    } catch (_) {
+      // Corrupt, wrong types or unknown enum names from a newer version:
+      // set aside and start with defaults instead of crashing.
       _mine = {};
       _yandex = null;
+      _reminderMinutes = null;
+      _onboardingDone = false;
+      await file.rename('${file.path}.corrupt');
     }
   }
 

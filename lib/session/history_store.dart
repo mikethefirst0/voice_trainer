@@ -68,8 +68,10 @@ class HistoryStore {
           (e) => SessionRecord.fromJson(e as Map<String, dynamic>),
         ),
       );
-    } on FormatException {
-      // Corrupt file: keep a copy for diagnostics, start empty.
+    } catch (_) {
+      // Corrupt or from a newer version (bad JSON, wrong types, unknown
+      // enum names): set aside for diagnostics, start empty instead of crashing.
+      _records.clear();
       await file.rename('${file.path}.corrupt');
     }
   }

@@ -76,7 +76,20 @@ class _RecordPanelState extends State<RecordPanel> {
         return;
       }
       final path = widget.pathFor(widget.clock());
-      await widget.voice.startRecording(path);
+      try {
+        await widget.voice.startRecording(path);
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Не удалось начать запись. Микрофон может быть занят.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
       _levelSub = widget.voice.levels().listen((l) {
         if (mounted) setState(() => _level = l);
       });
