@@ -18,9 +18,30 @@ tz.TZDateTime nextDaily(tz.TZDateTime now, int hour, int minute) {
   return tz.TZDateTime(t.location, t.year, t.month, t.day, hour, minute);
 }
 
+/// First reminder time; with [skipToday] it is never today, so a user who
+/// already practiced is not nagged. Daily repetition continues from there.
+tz.TZDateTime firstReminder(
+  tz.TZDateTime now,
+  int hour,
+  int minute, {
+  bool skipToday = false,
+}) {
+  if (!skipToday) return nextDaily(now, hour, minute);
+  final endOfToday = tz.TZDateTime(
+    now.location,
+    now.year,
+    now.month,
+    now.day,
+    23,
+    59,
+    59,
+  );
+  return nextDaily(endOfToday, hour, minute);
+}
+
 abstract class Reminders {
   /// Returns false if notification permission was denied.
-  Future<bool> schedule(int hour, int minute);
+  Future<bool> schedule(int hour, int minute, {bool skipToday = false});
   Future<void> cancel();
 }
 
@@ -52,14 +73,19 @@ class DeviceReminders implements Reminders {
       >();
 
   @override
-  Future<bool> schedule(int hour, int minute) async {
+  Future<bool> schedule(int hour, int minute, {bool skipToday = false}) async {
     await _init();
     final granted = await _android?.requestNotificationsPermission() ?? true;
     if (!granted) return false;
     await _plugin.cancel(id: _id);
     await _plugin.zonedSchedule(
       id: _id,
-      scheduledDate: nextDaily(tz.TZDateTime.now(tz.local), hour, minute),
+      scheduledDate: firstReminder(
+        tz.TZDateTime.now(tz.local),
+        hour,
+        minute,
+        skipToday: skipToday,
+      ),
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           'daily',

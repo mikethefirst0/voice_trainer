@@ -11,11 +11,13 @@ class FakeReminders implements Reminders {
 
   bool allow;
   (int, int)? scheduled;
+  bool? lastSkipToday;
   int cancels = 0;
 
   @override
-  Future<bool> schedule(int hour, int minute) async {
+  Future<bool> schedule(int hour, int minute, {bool skipToday = false}) async {
     if (!allow) return false;
+    lastSkipToday = skipToday;
     scheduled = (hour, minute);
     return true;
   }
@@ -43,6 +45,24 @@ void main() {
     final now = tz.TZDateTime(berlin, 2026, 3, 28, 20, 0); // DST starts 29 Mar
     final next = nextDaily(now, 9, 0);
     expect((next.day, next.hour, next.minute), (29, 9, 0));
+  });
+
+  test('firstReminder with skipToday never fires today', () {
+    final msk = tz.getLocation('Europe/Moscow');
+    final morning = tz.TZDateTime(msk, 2026, 12, 28, 8, 0);
+    expect(
+      firstReminder(morning, 19, 0),
+      tz.TZDateTime(msk, 2026, 12, 28, 19, 0),
+    );
+    expect(
+      firstReminder(morning, 19, 0, skipToday: true),
+      tz.TZDateTime(msk, 2026, 12, 29, 19, 0),
+    );
+    final night = tz.TZDateTime(msk, 2026, 12, 28, 23, 30);
+    expect(
+      firstReminder(night, 7, 0, skipToday: true),
+      tz.TZDateTime(msk, 2026, 12, 29, 7, 0),
+    );
   });
 
   test('reminder persists in profile and is cleared', () async {

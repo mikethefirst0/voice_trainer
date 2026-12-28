@@ -11,6 +11,8 @@ import 'package:voice_trainer/session/history_store.dart';
 import 'package:voice_trainer/session/profile_store.dart';
 import 'package:voice_trainer/ui/exercise_screen.dart';
 
+import 'reminder_test.dart' show FakeReminders;
+
 Course _course() => Course.fromJson(
   jsonDecode(File('assets/course/course.json').readAsStringSync())
       as Map<String, dynamic>,
@@ -368,5 +370,36 @@ void main() {
     await h.add(r(SessionStatus.stoppedPain));
     expect(h.practicedOn(DateTime(2026, 12, 28, 23)), isTrue);
     expect(h.practicedOn(DateTime(2026, 12, 29)), isFalse);
+  });
+
+  testWidgets('finished session moves reminder to tomorrow', (tester) async {
+    final p = ProfileStore(null);
+    await p.setOnboardingDone();
+    await p.setReminder(19 * 60);
+    final rem = FakeReminders();
+    await tester.pumpWidget(
+      ZvuchiApp(
+        deps: AppDeps(
+          _course(),
+          HistoryStore(null),
+          profile: p,
+          reminders: rem,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Коротко, 3 минуты'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Всё хорошо, начать'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 3; i++) {
+      await tester.scrollUntilVisible(find.text('Готово, дальше'), 300);
+      await tester.tap(find.text('Готово, дальше'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Готово'));
+    await tester.pumpAndSettle();
+    expect(rem.scheduled, (19, 0));
+    expect(rem.lastSkipToday, isTrue);
   });
 }

@@ -198,9 +198,22 @@ class _HomeShellState extends State<HomeShell> {
     );
     if (r == null) return;
     await widget.deps.history.add(r);
+    await _skipTodayReminder(r);
     if (!mounted) return;
     setState(() {});
     _maybeWarnHoarse();
+  }
+
+  /// Already practiced today: move the reminder to tomorrow.
+  Future<void> _skipTodayReminder(SessionRecord r) async {
+    final rem = widget.deps.reminders;
+    final m = widget.deps.profile.reminderMinutes;
+    if (rem == null || m == null || r.status == SessionStatus.abandoned) return;
+    try {
+      await rem.schedule(m ~/ 60, m % 60, skipToday: true);
+    } catch (_) {
+      // Reminder is best-effort; never break the session flow.
+    }
   }
 
   void _maybeWarnHoarse() {
