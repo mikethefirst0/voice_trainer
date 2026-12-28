@@ -1,6 +1,7 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:voice_trainer/content/models.dart';
+import 'package:voice_trainer/main.dart';
 import 'package:voice_trainer/session/history_store.dart';
 import 'package:voice_trainer/ui/history_screen.dart';
 
@@ -51,5 +52,11 @@ void main() {
     );
     expect(find.text('Дней подряд: 1'), findsOneWidget);
     expect(find.textContaining('всего занятий: 1'), findsOneWidget);
+  });
+
+  test('streakHint texts', () {
+    expect(streakHint(0, false), contains('Начните серию'));
+    expect(streakHint(3, false), contains('не прервать'));
+    expect(streakHint(3, true), contains('уже занимались'));
   });
 }

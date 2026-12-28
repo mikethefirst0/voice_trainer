@@ -300,6 +300,29 @@ class _HomeShellState extends State<HomeShell> {
             ),
           const SizedBox(height: 16),
         ],
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  streakHint(
+                    deps.history.streak(widget.clock()),
+                    deps.history.practicedOn(widget.clock()),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.bolt),
+                  onPressed: () => _start(lesson, Variant.short),
+                  label: const Text('Быстрый старт серии, 3 минуты'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         Text(lesson.title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 16),
         FilledButton(
@@ -421,4 +444,11 @@ class _HomeShellState extends State<HomeShell> {
       ),
     );
   }
+}
+
+/// Text above the quick-start button on «Сегодня».
+String streakHint(int streak, bool doneToday) {
+  if (doneToday) return 'Серия: $streak дн. Сегодня уже занимались.';
+  if (streak == 0) return 'Начните серию: короткое занятие на 3 минуты.';
+  return 'Серия: $streak дн. Позанимайтесь сегодня, чтобы не прервать её.';
 }
