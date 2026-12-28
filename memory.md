@@ -139,6 +139,14 @@ All Must items from product brief implemented. Not done: PDF import (needs real 
 - Real Yandex report (docs/samples, gitignored): group names differ from research (e.g. 'Свистящие и звуки Т, Д, Н', 'Гласные О, У', 'Баланс резонирования'). `lib/content/yandex_report.dart` parser + keyword mapping (Cyrillic-safe, no \b; 'согласных' != vowels). `lib/content/pdf_text.dart` via pdfrx 3.9.1. Import button on Yandex screen; verified end-to-end on emulator through DocumentsUI picker.
 - Release arm64 25.6 MB (pdfium +6.5 MB). Tests 73/73, analyze clean.
 
+## Stage 14 (autopilot): small features
+
+- ExerciseScreen: on timer end -> pause + HapticFeedback.vibrate once.
+- ProfileStore.retestDue (21 days from report date); home card links to Yandex screen. Import now saves report date, not save time.
+- Tests 76/76.
+
 ## Next step
 
-When phone is unlocked and connected: `adb install -r build\app\outputs\flutter-apk\app-release.apk` and repeat lesson 1 on hardware (real mic, real reminder). Remaining for user: expert content review, push confirmation.
+Improv course on the same engine (course selector, separate lesson progress).
+
+Pending on hardware: install release APK on phone 2602BPC18G when unlocked/connected.

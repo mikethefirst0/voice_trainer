@@ -313,6 +313,23 @@ class _HomeShellState extends State<HomeShell> {
           child: const Text('Коротко, 3 минуты'),
         ),
         const SizedBox(height: 24),
+        if (deps.profile.retestDue(widget.clock()))
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.fact_check_outlined),
+              title: const Text('Прошло 3 недели с теста Яндекса'),
+              subtitle: const Text('Пройдите его снова и сравните результат'),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => YandexTestScreen(
+                    profile: deps.profile,
+                    clock: widget.clock,
+                  ),
+                ),
+              ).then((_) => setState(() {})),
+            ),
+          ),
         Text('На этой неделе: $week из 4'),
         const SizedBox(height: 8),
         const Text('Не медицинское изделие. При боли — остановитесь.'),

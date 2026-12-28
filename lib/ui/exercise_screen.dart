@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../content/models.dart';
@@ -35,12 +36,20 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     clock: widget.clock,
   );
   Timer? _ticker;
+  bool _signalled = false;
 
   @override
   void initState() {
     super.initState();
     _ticker = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      if (_timer.isRunning && mounted) setState(() {});
+      if (!_timer.isRunning || !mounted) return;
+      if (_timer.isFinished && !_signalled) {
+        // Time is up: buzz so the user need not watch the screen.
+        _signalled = true;
+        _timer.pause();
+        HapticFeedback.vibrate();
+      }
+      setState(() {});
     });
   }
 

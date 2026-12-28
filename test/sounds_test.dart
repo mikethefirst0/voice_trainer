@@ -122,16 +122,24 @@ void main() {
     expect(p.mySounds, isEmpty);
   });
 
-  testWidgets('PDF import fills groups and shows unmapped ones', (tester) async {
+  testWidgets('PDF import fills groups and shows unmapped ones', (
+    tester,
+  ) async {
     final p = ProfileStore(null);
-    final text = File('test/fixtures/yandex_report_pdfjs.txt').readAsStringSync();
+    final text = File('test/fixtures/yandex_report_pdfjs.txt')
+        .readAsStringSync();
     await tester.pumpWidget(
-      MaterialApp(home: YandexTestScreen(profile: p, pickReport: () async => text)),
+      MaterialApp(
+        home: YandexTestScreen(profile: p, pickReport: () async => text),
+      ),
     );
     await tester.tap(find.text('Загрузить PDF-отчёт'));
     await tester.pumpAndSettle();
     expect(find.textContaining('разборчивость 93%'), findsOneWidget);
-    expect(find.textContaining('Баланс резонирования: 1 (в «Мои звуки» не входит)'), findsOneWidget);
+    expect(
+      find.textContaining('Баланс резонирования: 1 (в «Мои звуки» не входит)'),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(find.text(SoundGroup.alveolar.label), 200);
     final tile = tester.widget<SwitchListTile>(
       find.widgetWithText(SwitchListTile, SoundGroup.alveolar.label),
@@ -142,11 +150,63 @@ void main() {
   testWidgets('foreign PDF shows message', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: YandexTestScreen(profile: ProfileStore(null), pickReport: () async => 'Счёт'),
+        home: YandexTestScreen(
+          profile: ProfileStore(null),
+          pickReport: () async => 'Счёт',
+        ),
       ),
     );
     await tester.tap(find.text('Загрузить PDF-отчёт'));
     await tester.pumpAndSettle();
     expect(find.text('Это не отчёт теста речи Яндекса'), findsOneWidget);
+  });
+
+  test('retest due after 21 days from report date', () async {
+    final p = ProfileStore(null);
+    expect(
+      p.retestDue(DateTime(2027)),
+      isFalse,
+      reason: 'no test yet: no nagging',
+    );
+    await p.saveYandex(
+      YandexResult(DateTime(2026, 12, 16), {}),
+      addToMine: false,
+    );
+    expect(p.retestDue(DateTime(2027, 1, 5)), isFalse);
+    expect(p.retestDue(DateTime(2027, 1, 6)), isTrue);
+  });
+
+  testWidgets('import stores report date, not save time', (tester) async {
+    final p = ProfileStore(null);
+    final text = File('test/fixtures/yandex_report_pdfjs.txt')
+        .readAsStringSync();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (ctx) => TextButton(
+            onPressed: () => Navigator.push(
+              ctx,
+              MaterialPageRoute<void>(
+                builder: (_) => YandexTestScreen(
+                  profile: p,
+                  clock: () => DateTime(2027, 3, 1),
+                  pickReport: () async => text,
+                ),
+              ),
+            ),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Загрузить PDF-отчёт'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Сохранить результат'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Нет'));
+    await tester.pumpAndSettle();
+    expect(p.yandex!.date, DateTime(2026, 12, 16));
   });
 }

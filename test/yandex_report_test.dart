@@ -20,7 +20,11 @@ void main() {
       ('Баланс резонирования', 1),
       ('Добавления в расшифровке', 1),
     ]);
-    expect(r.difficult, {SoundGroup.bilabial, SoundGroup.dental, SoundGroup.alveolar});
+    expect(r.difficult, {
+      SoundGroup.bilabial,
+      SoundGroup.dental,
+      SoundGroup.alveolar,
+    });
   });
 
   test('works when text comes without line breaks (pdfium style)', () {
@@ -40,11 +44,16 @@ void main() {
   });
 
   test('rejects foreign PDFs', () {
-    expect(() => parseYandexReport('Счёт на оплату №5'), throwsA(isA<ReportParseException>()));
+    expect(
+      () => parseYandexReport('Счёт на оплату №5'),
+      throwsA(isA<ReportParseException>()),
+    );
   });
 
   test('report without mismatches gives empty groups', () {
-    final r = parseYandexReport('Результаты проверки речи Сформирован 01.01.2027 100% Расхождения: 0');
+    final r = parseYandexReport(
+      'Результаты проверки речи Сформирован 01.01.2027 100% Расхождения: 0',
+    );
     expect(r.groups, isEmpty);
     expect(r.percent, 100);
   });

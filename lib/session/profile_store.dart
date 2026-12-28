@@ -29,6 +29,14 @@ class ProfileStore {
   Set<SoundGroup> get mySounds => Set.unmodifiable(_mine);
   YandexResult? get yandex => _yandex;
 
+  /// The report itself suggests a re-test 2-3 weeks after starting practice.
+  static const retestAfterDays = 21;
+
+  bool retestDue(DateTime now) {
+    final y = _yandex;
+    return y != null && now.difference(y.date).inDays >= retestAfterDays;
+  }
+
   File? get _file => dir == null
       ? null
       : File('${dir!.path}${Platform.pathSeparator}profile.json');

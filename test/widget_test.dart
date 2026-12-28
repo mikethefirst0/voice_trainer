@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voice_trainer/content/models.dart';
 import 'package:voice_trainer/main.dart';
@@ -253,5 +254,31 @@ void main() {
       await s.add(rec(now.subtract(const Duration(days: 20)), hoarse: true));
       expect(s.persistentHoarseness(now), isTrue);
     });
+  });
+
+  testWidgets('vibrates once when exercise time is up', (tester) async {
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') calls.add(call.method);
+        return null;
+      },
+    );
+    var now = DateTime(2026);
+    final e = _course().exercises['breath.hand']!.withDuration(2);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ExerciseScreen(exercise: e, index: 0, count: 1, clock: () => now),
+      ),
+    );
+    await tester.scrollUntilVisible(find.text('Старт'), 200);
+    await tester.tap(find.text('Старт'));
+    await tester.pump();
+    now = now.add(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(calls, ['HapticFeedback.vibrate']);
+    expect(find.text('Дальше'), findsOneWidget);
   });
 }

@@ -183,7 +183,7 @@ class _YandexTestScreenState extends State<YandexTestScreen> {
           false;
     }
     await widget.profile.saveYandex(
-      YandexResult(widget.clock(), {..._difficult}),
+      YandexResult(_report?.date ?? widget.clock(), {..._difficult}),
       addToMine: add,
     );
     if (mounted) Navigator.pop(context);
