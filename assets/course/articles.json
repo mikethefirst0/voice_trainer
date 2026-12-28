@@ -76,7 +76,13 @@
       ],
       "exercises": [
         "relax.neck",
-        "relax.yawn"
+        "relax.yawn",
+        "warm.5min",
+        "warm.morning",
+        "warm.silent",
+        "warm.call",
+        "warm.cool",
+        "warm.sirens"
       ]
     },
     {
@@ -238,7 +244,8 @@
         "voice.straw",
         "voice.trill",
         "voice.v",
-        "voice.hum"
+        "voice.hum",
+        "voice.water"
       ]
     },
     {
@@ -305,7 +312,26 @@
         "diction.exaggerate",
         "diction.twisters",
         "diction.ptk",
-        "art.painter"
+        "art.painter",
+        "art.spatula",
+        "art.needle",
+        "art.swing",
+        "art.horse",
+        "art.mushroom",
+        "art.cup",
+        "art.jam",
+        "art.fence",
+        "art.cheeks",
+        "art.chew",
+        "art.snake",
+        "art.lips",
+        "diction.endings",
+        "diction.consonants",
+        "diction.cork",
+        "diction.quiet",
+        "diction.r",
+        "diction.sh",
+        "diction.kg"
       ]
     },
     {
@@ -329,7 +355,19 @@
       "sources": [],
       "exercises": [
         "perf.take",
-        "speech.read"
+        "speech.read",
+        "voice.intonation",
+        "inton.question",
+        "inton.stress",
+        "inton.emotions",
+        "inton.melody",
+        "inton.lists",
+        "inton.fairy",
+        "inton.read",
+        "inton.pitch",
+        "speech.stress",
+        "speech.poem",
+        "biz.voicemail"
       ]
     },
     {
@@ -366,7 +404,13 @@
       ],
       "exercises": [
         "perf.take",
-        "perf.open"
+        "perf.open",
+        "breath.box",
+        "relax.scan",
+        "relax.shake",
+        "biz.interview",
+        "biz.toast",
+        "biz.meeting"
       ]
     },
     {
@@ -390,7 +434,10 @@
       "sources": [],
       "exercises": [
         "improv.pause",
-        "perf.eyes"
+        "perf.eyes",
+        "speech.phone",
+        "speech.slow",
+        "biz.qna"
       ]
     },
     {
@@ -420,7 +467,15 @@
       "exercises": [
         "perf.structure",
         "improv.minute",
-        "speech.improv"
+        "speech.improv",
+        "speech.day",
+        "speech.retell",
+        "improv.story",
+        "improv.object",
+        "improv.abc",
+        "biz.elevator",
+        "biz.no",
+        "biz.slides"
       ]
     },
     {
@@ -568,7 +623,13 @@
         "voice.mmm",
         "voice.resonant",
         "voice.straw",
-        "voice.louder"
+        "voice.louder",
+        "relax.jaw",
+        "relax.face",
+        "relax.tongue",
+        "voice.chant",
+        "voice.ng",
+        "voice.counting"
       ]
     },
     {
@@ -612,7 +673,17 @@
         "breath.phrase",
         "breath.count",
         "posture.shoulders",
-        "speech.read"
+        "speech.read",
+        "breath.candle",
+        "breath.f",
+        "breath.box",
+        "posture.wall",
+        "posture.crown",
+        "posture.feet",
+        "posture.chest",
+        "posture.sit",
+        "speech.walk",
+        "extra.plank"
       ]
     }
   ]
