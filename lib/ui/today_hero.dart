@@ -98,28 +98,34 @@ class TodayHero extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: on,
-                  foregroundColor: s.primary,
+              PressScale(
+                scale: 0.94,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: on,
+                    foregroundColor: s.primary,
+                  ),
+                  onPressed: () {
+                    Haptics.confirm();
+                    onFull();
+                  },
+                  child: const Text('Начать, 10 минут'),
                 ),
-                onPressed: () {
-                  Haptics.confirm();
-                  onFull();
-                },
-                child: const Text('Начать, 10 минут'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: on,
-                  side: BorderSide(color: on.withValues(alpha: 0.7)),
+              PressScale(
+                scale: 0.94,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: on,
+                    side: BorderSide(color: on.withValues(alpha: 0.7)),
+                  ),
+                  onPressed: () {
+                    Haptics.tap();
+                    onShort();
+                  },
+                  child: const Text('Коротко, 3 минуты'),
                 ),
-                onPressed: () {
-                  Haptics.tap();
-                  onShort();
-                },
-                child: const Text('Коротко, 3 минуты'),
               ),
             ],
           ),
@@ -139,13 +145,16 @@ class TodayHero extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                FilledButton.tonalIcon(
-                  icon: const Icon(Icons.bolt),
-                  onPressed: () {
-                    Haptics.confirm();
-                    onQuick();
-                  },
-                  label: const Text('Быстрый старт серии, 3 минуты'),
+                PressScale(
+                  scale: 0.94,
+                  child: FilledButton.tonalIcon(
+                    icon: const Icon(Icons.bolt),
+                    onPressed: () {
+                      Haptics.confirm();
+                      onQuick();
+                    },
+                    label: const Text('Быстрый старт серии, 3 минуты'),
+                  ),
                 ),
               ],
             ),
