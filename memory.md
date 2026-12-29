@@ -205,3 +205,5 @@ Done: RecordPanel keeps all takes of the exercise ('Дубль N' buttons when >
 - 1.1.1: BouncyStar (haptics.dart) animated favourite star in catalog; released and installed.
 
 - 1.1.2: PressScale(0.94) on Today hero/quick-start buttons; released and installed.
+
+- 1.1.3: PressScale on Today favourites list + Haptics.tap; released. Note: one flutter test run hung 37 min (environmental), rerun with --timeout 60s passed in 24s.

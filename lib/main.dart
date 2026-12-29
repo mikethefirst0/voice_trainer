@@ -340,15 +340,18 @@ class _HomeShellState extends State<HomeShell> {
         if (favs.isNotEmpty) ...[
           Text('Избранное', style: Theme.of(context).textTheme.titleMedium),
           for (final e in favs)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.star),
-              title: Text(e.title),
-              trailing: const Icon(Icons.play_arrow),
-              onTap: () async {
-                await runSingle(context, deps, e, widget.clock);
-                if (mounted) setState(() {});
-              },
+            PressScale(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.star),
+                title: Text(e.title),
+                trailing: const Icon(Icons.play_arrow),
+                onTap: () async {
+                  Haptics.tap();
+                  await runSingle(context, deps, e, widget.clock);
+                  if (mounted) setState(() {});
+                },
+              ),
             ),
           const SizedBox(height: 16),
         ],
